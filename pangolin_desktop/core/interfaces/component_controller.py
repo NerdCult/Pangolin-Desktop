@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Gene B. Denney. All Rights Reserved.
+
+from typing import Protocol, Any
+
+class ComponentController(Protocol):    
+    def register_manager(self, name, manager: Any):...
+
+    @property
+    def available_managers(self) -> list[str]:...
+
+    def get_manager_constructor_params(self, name: str) -> list:...
+
+    def get_manager(self, name: str, *args) -> Any:...

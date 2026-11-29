@@ -1,0 +1,16 @@
+[build-system]
+requires = ['hatchling']
+build-backend = 'hatchling.build'
+
+['project']
+name = 'pangolin-desktop'
+version = '0.1.0b1'
+description = 'AI Agentic desktop app using the pangolin-agent library'
+requires-python = '>=3.14'
+dependencies = [
+    'pangolin-agent >= 0.1.5b1',
+    'nicegui >= 1.4',
+    'pywebview >= 6.2',
+]
+
+
