@@ -42,10 +42,10 @@ class ChatView(DesktopView):
 
             # Input row - stays at bottom, doesn't shrink
             with ui.row().classes("w-full shrink-0 items-center gap-2 mt-2 h-auto min-h-0"):
-                self.input_box = ui.textarea(placeholder="Type your message...").props('autogrow input-style="max-height: 100px"').classes('grow resize-none overflow-y-auto')
-                self.send_btn = ui.button("Send", on_click=self._on_send).classes(BUTTON_STYLE)
+                self.input_box = ui.textarea(placeholder="Type your message (send with ctrl+enter or the send button)").props('autogrow input-style="max-height: 100px"').classes('grow resize-none overflow-y-auto')
+                self.send_btn = ui.button('send', on_click=self._on_send).classes(BUTTON_STYLE)
                 self.send_btn.props('id=send-btn')
-                self.stop_btn = ui.button("Stop", on_click=self._on_stop, color="red").classes(BUTTON_STYLE)
+                self.stop_btn = ui.button('stop', on_click=self._on_stop, color="red").classes(BUTTON_STYLE)
 
         self._send_handler: Any = None
         self._interrupt_cb: Any = None
@@ -83,6 +83,8 @@ class ChatView(DesktopView):
                 return False
             
         ui.timer(0.1, poll)
+
+        self.settings_dialog.open()
 
     def _reset_current(self):
         self.current_content = ''
@@ -164,6 +166,6 @@ class ChatView(DesktopView):
             return
 
         self.current_content += message.content
-        self.current_markdown.set_content(self.current_content)     
+        self.current_markdown.set_content(self.current_content if self.current_behavior != 'tool_calls' else f"``` {self.current_content} ```")     
         self._scroll_to_bottom()
 
