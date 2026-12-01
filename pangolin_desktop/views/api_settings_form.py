@@ -38,6 +38,15 @@ class ApiSettingsForm():
 
             def system_prompt_changed(value):
                              self.config.system_prompt = value.sender.value
-                             rebuild()
             
             ui.textarea(label='system prompt', value=self.config.system_prompt).classes('w-full').on('keydown.enter', lambda e: system_prompt_changed(e)).on('blur',  lambda e: system_prompt_changed(e))
+
+            def max_tokens_changed(value):
+                 self.config.max_tokens = value.sender.value                 
+            
+            ui.input(label='max tokens (client side for submission)', value=self.config.max_tokens).classes('w-full').on('keydown.enter', lambda e: max_tokens_changed(e)).on('blur',  lambda e: max_tokens_changed(e))
+
+            def max_rounds_changed(value):
+                 self.config.max_rounds = value.sender.value                 
+            
+            ui.input(label='max rounds (agent loop cycles per single user input)', value=self.config.max_rounds).classes('w-full').on('keydown.enter', lambda e: max_rounds_changed(e)).on('blur',  lambda e: max_rounds_changed(e))

@@ -52,10 +52,11 @@ class ChatView(DesktopView):
         self.current_behavior: str = ''
         self.current_markdown = None
         self.current_content = ''
-        self._thinking_accordian = None
+        self._accordian = None
+        self.auto_collapse_accordian = True
         self.auto_scroll = True
         self.show_thinking = True
-        self.shot_tool_calls = True
+        self.show_tool_calls = True
         self.config = config
         self.config.set_view(self)
         self._queue = asyncio.Queue()
@@ -106,7 +107,7 @@ class ChatView(DesktopView):
             self.input_box.value = ''
 
             with self.chat_column:
-                ui.markdown(user_input).classes('self-end bg-blue-600 text-white p-2 rounded-lg max-w-[80%]')
+                ui.markdown(user_input).classes('self-end bg-blue-600 break-words text-white p-2 rounded-lg max-w-[80%]')
                 self._scroll_to_bottom()
             
             self._send_handler(user_input, self._queue)
@@ -125,34 +126,45 @@ class ChatView(DesktopView):
         if message is None:
             return
         if message.behavior == 'tool_calls':
-            if self.current_behavior == 'thinking':
-                self._thinking_accordian.close()
-            if not self.shot_tool_calls:
+            if not self.show_tool_calls:
                 return
             if self.current_behavior != 'tool_calls':
+                if self._accordian:
+                    if self.auto_collapse_accordian:
+                        self._accordian.close()
+                    self._accordian = None
                 self.current_behavior = 'tool_calls'
                 with self.chat_column:
-                    self.current_markdown = ui.markdown('').classes('self-start bg-yellow-900 text-white p-2 rounded-lg max-w-[80%]')
-                    self.current_content = ''
+                    self._accordian = ui.expansion('tool call')
+                    self._accordian.open()
+                    with self._accordian:
+                        self.current_markdown = ui.markdown('').classes('self-start bg-yellow-900 text-white p-2 rounded-lg max-w-[80%]')
+                        self.current_content = ''
 
         if message.behavior == 'thinking':
             if not self.show_thinking:
                 return
             if self.current_behavior != 'thinking':
+                if self._accordian:
+                    if self.auto_collapse_accordian:
+                        self._accordian.close()
+                    self._accordian = None
                 self.current_behavior = 'thinking'
                 with self.chat_column:
-                    self._thinking_accordian = ui.expansion()
-                    self._thinking_accordian.open()
-                    with self._thinking_accordian:
-                        self.current_markdown = ui.markdown('').classes('self-start bg-gray-700 overflow-wrap-break-word break-all text-white p-2 rounded-lg max-w-[80%]')
+                    self._accordian = ui.expansion('thinking')
+                    self._accordian.open()
+                    with self._accordian:
+                        self.current_markdown = ui.markdown('').classes('self-start bg-gray-700 break-words text-white p-2 rounded-lg max-w-[80%]')
                         self.current_content = ''
 
         if message.behavior == 'replying' and self.current_behavior != 'replying':
-            if self.current_behavior == 'thinking':
-                self._thinking_accordian.close()
+            if self._accordian:
+                if self.auto_collapse_accordian:
+                    self._accordian.close()
+                self._accordian = None
             self.current_behavior = 'replying'
             with self.chat_column:
-                self.current_markdown = ui.markdown('').classes('self-start bg-emerald-900 overflow-wrap-break-word break-all text-white p-2 rounded-lg max-w-[80%]')
+                self.current_markdown = ui.markdown('').classes('self-start bg-emerald-900 break-words text-white p-2 rounded-lg max-w-[80%]')
                 self.current_content = ''
 
         if message.behavior == 'error':

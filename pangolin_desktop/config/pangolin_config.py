@@ -109,6 +109,22 @@ class PangolinConfig(DesktopConfig):
     def system_prompt(self, value: str):
         self._system_prompt = value
 
+    @property
+    def max_tokens(self):
+        return self._max_tokens
+
+    @max_tokens.setter
+    def max_tokens(self, value):
+        self._max_tokens = value
+
+    @property
+    def max_rounds(self):
+        return self._max_rounds
+
+    @max_rounds.setter
+    def max_rounds(self, value):
+        self._max_rounds = value
+
 #### MEMORY ####
 
     @property
@@ -272,16 +288,14 @@ class PangolinConfig(DesktopConfig):
                     else:
                         tbox_args.append(default)
                 args.append(self._toolbox_controller.get_manager(self._toolbox, *tbox_args))
-            # if name == 'toolbox':
-            #     args.append(self._toolbox if self._toolbox else None)
-            # if name == 'guardrail':
-            #     args.append(self._guardrail if self._guardrail else None)
-            # if name == 'rag_connection' or name == 'rag_component':
-            #     args.append(self._rag_connection if self._rag_connection else None)
-            # if name == 'max_tokens':
-            #     args.append(self._max_tokens if self._max_tokens else None)
-            # if name == 'max_rounds':
-            #     args.append(self._max_rounds if self._max_rounds else None)
+            if name == 'guardrail':
+                args.append(None)
+            if name == 'rag_connection' or name == 'rag_component':
+                args.append(None)
+            if name == 'max_tokens':
+                args.append(int(self._max_tokens))
+            if name == 'max_rounds':
+                args.append(int(self._max_rounds))
     
     
         self._controller.make_runtime(self.current_api, *args)
@@ -323,8 +337,8 @@ class PangolinConfig(DesktopConfig):
         # self._toolbox = None
         # self._guardrail = None
         # self._rag_connection = None
-        # self._max_tokens = 32_000
-        # self._max_rounds = 10
+        'max_tokens':  self._max_tokens,
+        'max_rounds': self._max_rounds,
         # self._api_kwargs = {}
         }
 
@@ -345,3 +359,6 @@ class PangolinConfig(DesktopConfig):
             self.skills_params = config['skills_params'] if 'skills_params' in config else {}
             self.toolbox = config['toolbox'] if 'toolbox' in config else self.available_toolbox_managers[0]
             self.toolbox_params = config['toolbox_params'] if 'toolbox_params' in config else {}
+
+            self.max_tokens = config['max_tokens'] if 'max_tokens' in config else self._max_tokens
+            self.max_rounds = config['max_rounds'] if 'max_rounds' in config else self._max_rounds
