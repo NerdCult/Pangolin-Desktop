@@ -4,10 +4,9 @@ from ..core.interfaces.desktop_config import DesktopConfig
 from ..core.interfaces.agent_controller import AgentController
 from ..core.interfaces.component_controller import ComponentController
 from pangolin_agent.messages import ChatRecord
-import asyncio
+import asyncio, json, ast
 from threading import Event
 from pathlib import Path
-import json
 from uuid import UUID
 
 class PangolinConfig(DesktopConfig):
@@ -38,7 +37,7 @@ class PangolinConfig(DesktopConfig):
         self._rag_connection = ''
         self._max_tokens = 32_000
         self._max_rounds = 10
-        self._api_kwargs = {}
+        self._api_kwargs = '{}'
 
         if Path(self._save_path).joinpath('last_used.json').exists():
             self.load_config(Path(self._save_path).joinpath('last_used.json'))
@@ -124,6 +123,14 @@ class PangolinConfig(DesktopConfig):
     @max_rounds.setter
     def max_rounds(self, value):
         self._max_rounds = value
+
+    @property
+    def api_kwargs(self):
+        return self._api_kwargs
+
+    @api_kwargs.setter
+    def api_kwargs(self, value):
+        self._api_kwargs = value
 
 #### MEMORY ####
 
@@ -295,10 +302,15 @@ class PangolinConfig(DesktopConfig):
             if name == 'max_tokens':
                 args.append(int(self._max_tokens))
             if name == 'max_rounds':
-                args.append(int(self._max_rounds))
-    
-    
-        self._controller.make_runtime(self.current_api, *args)
+                args.append(int(self._max_rounds))    
+
+        api_kwargs = {}
+
+        if name == 'api_kwargs':
+            if self._api_kwargs != '':
+                api_kwargs = ast.literal_eval(self._api_kwargs)
+
+        self._controller.make_runtime(self.current_api, *args, **api_kwargs)
         self.save_config('last_used')
 
     def set_view(self, view):
@@ -334,12 +346,11 @@ class PangolinConfig(DesktopConfig):
         'skills_params': self._skills_params,
         'toolbox': self._toolbox,
         'toolbox_params': self._toolbox_params,
-        # self._toolbox = None
         # self._guardrail = None
         # self._rag_connection = None
         'max_tokens':  self._max_tokens,
         'max_rounds': self._max_rounds,
-        # self._api_kwargs = {}
+        'api_kwargs': self._api_kwargs
         }
 
         with open(self._save_path.joinpath(f'{name}.json'), mode='w') as config_file:
@@ -362,3 +373,4 @@ class PangolinConfig(DesktopConfig):
 
             self.max_tokens = config['max_tokens'] if 'max_tokens' in config else self._max_tokens
             self.max_rounds = config['max_rounds'] if 'max_rounds' in config else self._max_rounds
+            self.api_kwargs = config['api_kwargs'] if 'api_kwargs' in config else self._api_kwargs

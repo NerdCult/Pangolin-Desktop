@@ -50,3 +50,9 @@ class ApiSettingsForm():
                  self.config.max_rounds = value.sender.value                 
             
             ui.input(label='max rounds (agent loop cycles per single user input)', value=self.config.max_rounds).classes('w-full').on('keydown.enter', lambda e: max_rounds_changed(e)).on('blur',  lambda e: max_rounds_changed(e))
+
+            
+            def api_kwargs_changed(value):
+                             self.config.api_kwargs = value.sender.value
+            
+            ui.textarea(label='api kwargs (value will be evaluated as a python dict using ast.literal_eval)', value=self.config.api_kwargs).classes('w-full').on('keydown.enter', lambda e: api_kwargs_changed(e)).on('blur',  lambda e: api_kwargs_changed(e))
