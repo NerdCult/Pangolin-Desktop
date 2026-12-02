@@ -2,7 +2,7 @@
 
 from typing import Protocol
 from pathlib import Path
-from .agent_controller import AgentController
+from pangolin_agent.messages import ChatRecord
 from .desktop_view import DesktopView
 
 class DesktopConfig(Protocol):
@@ -85,6 +85,8 @@ class DesktopConfig(Protocol):
     def selected_toolbox_init_args(self) -> dict: ...
 
     def make_runtime(self) -> None: ...
+    def get_chat_history(self) -> list[ChatRecord]: ...
+
     def set_view(self, view: DesktopView): ...
     def wire_view_to_controller(self) -> None:...
     

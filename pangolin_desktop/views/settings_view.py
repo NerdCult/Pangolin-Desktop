@@ -8,9 +8,10 @@ from .skills_settings_form import SkillsSettingsForm
 from .toolbox_settings_form import ToolboxSettingsForm
 
 class SettingsView():
-    def __init__(self, config: DesktopConfig):
+    def __init__(self, config: DesktopConfig, reload_chat: callable):
         self.dialog = ui.dialog().props('persistent').style('background:#2d3748;color:#f9fafb;border-radius:0.5rem')
         self.config = config
+        self._reload_chat = reload_chat
         self._config_tabs = None
         self._config_tabs_selection = 'api'
         self.rebuild_form()
@@ -23,7 +24,7 @@ class SettingsView():
             with ui.row().classes('justify-end w-full mt-4'):
                     ui.button('Load').props('flat') 
                     ui.button('Save').props('flat') 
-                    ui.button('Apply', on_click=self.close).props('flat') 
+                    ui.button('Apply', on_click=self.apply).props('flat') 
                     ui.button('Close', on_click=self.dialog.close).props('flat') 
 
         self._config_tabs.set_value(self._config_tabs_selection)
@@ -33,12 +34,15 @@ class SettingsView():
         self.dialog.open()
 
     def close(self):
+        self.dialog.close()
+
+    def apply(self):
         try:
             self.config.make_runtime()
+            self._reload_chat()
+            self.dialog.close()
         except Exception as e:
             ui.notification(e, color='red')
-            return
-        self.dialog.close()
 
     def _set_config_tabs_selection(self, value):
         self._config_tabs_selection = value.value

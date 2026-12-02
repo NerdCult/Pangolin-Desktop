@@ -32,7 +32,7 @@ class ChatView(DesktopView):
             </script>
             ''')
 
-        self.settings_dialog = SettingsView(config)
+        self.settings_dialog = SettingsView(config, self._reload_chat)
         with ui.column().classes("w-full h-[95vh] min-h-0 text-white"):
             with ui.row().classes("w-full shrink-0 items-center gap-2 mt-2"):
                 self.settings_button = ui.button("⚙️", on_click=self.settings_dialog.open).classes(BUTTON_STYLE)
@@ -86,6 +86,27 @@ class ChatView(DesktopView):
         ui.timer(0.1, poll)
 
         self.settings_dialog.open()
+
+    def _reload_chat(self):
+        self.chat_column.clear()
+        history = self.config.get_chat_history()
+        with self.chat_column:
+            for cr in history:
+               if cr.role == 'assistant' and cr.content:
+                   for part in cr.content:
+                       if part.type == 'text':
+                           ui.markdown(part.data['text']).classes('self-start bg-emerald-900 break-words text-white p-2 rounded-lg max-w-[80%]  ')
+
+               if cr.tool_calls:
+                   for tc in cr.tool_calls:
+                       ui.expansion('tool call')
+                       ui.markdown(f'``` {str(tc)} ```').classes('self-start bg-yellow-900 text-white p-2 rounded-lg max-w-[80%]')
+
+               if cr.role == 'user' and cr.content:
+                   for part in cr.content:
+                       if part.type == 'text':
+                           ui.markdown(part.data['text']).classes('self-end bg-blue-600 break-words text-white p-2 rounded-lg max-w-[80%]')
+            ui.timer(0, self._scroll_to_bottom, once=True)
 
     def _reset_current(self):
         self.current_content = ''

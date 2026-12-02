@@ -28,13 +28,14 @@ class PangolinConfig(DesktopConfig):
         self._key = ''
         self._model = ''
         self._system_prompt = ''
-        self._memory_manager = ''
+        self._memory_manager_name = ''
         self._memory_params = {}
-        self._skills_manager = 'None'
+        self._memory_manager: MemoryManager | None = None
+        self._skills_manager_name = 'None'
         self._skills_params = {}
-        self._toolbox = 'None'
+        self._toolbox_name = 'None'
         self._toolbox_params = {}
-        self._guardrail = 'None'
+        self._guardrail_name = 'None'
         self._guardrail_params = []
         self._rag_connection = ''
         self._max_tokens = 32_000
@@ -142,13 +143,13 @@ class PangolinConfig(DesktopConfig):
 
     @property
     def memory_manager(self):
-        if self._memory_manager == '':
-            self._memory_manager = self.available_memory_managers[0]
-        return self._memory_manager
+        if self._memory_manager_name == '':
+            self._memory_manager_name = self.available_memory_managers[0]
+        return self._memory_manager_name
 
     @memory_manager.setter
     def memory_manager(self, value: str):
-        self._memory_manager = value
+        self._memory_manager_name = value
     
     @property
     def memory_params(self):
@@ -160,7 +161,7 @@ class PangolinConfig(DesktopConfig):
 
     @property
     def selected_memory_init_args(self):
-        return self._memory_controller.get_manager_constructor_params(self._memory_manager)
+        return self._memory_controller.get_manager_constructor_params(self._memory_manager_name)
 
     #### SKILLS ####
 
@@ -170,13 +171,13 @@ class PangolinConfig(DesktopConfig):
 
     @property
     def skills_manager(self):
-        if self._skills_manager == '':
-            self._skills_manager = self.available_skills_managers[0]
-        return self._skills_manager
+        if self._skills_manager_name == '':
+            self._skills_manager_name = self.available_skills_managers[0]
+        return self._skills_manager_name
 
     @skills_manager.setter
     def skills_manager(self, value: str):
-        self._skills_manager = value
+        self._skills_manager_name = value
     
     @property
     def skills_params(self):
@@ -188,7 +189,7 @@ class PangolinConfig(DesktopConfig):
 
     @property
     def selected_skills_init_args(self):
-        return self._skills_controller.get_manager_constructor_params(self._skills_manager)
+        return self._skills_controller.get_manager_constructor_params(self._skills_manager_name)
 
     #### TOOLBOX ####
 
@@ -198,13 +199,13 @@ class PangolinConfig(DesktopConfig):
 
     @property
     def toolbox(self):
-        if self._toolbox == '':
-            self._toolbox = self.available_toolbox_managers[0]
-        return self._toolbox
+        if self._toolbox_name == '':
+            self._toolbox_name = self.available_toolbox_managers[0]
+        return self._toolbox_name
 
     @toolbox.setter
     def toolbox(self, value: str):
-        self._toolbox = value
+        self._toolbox_name = value
     
     @property
     def toolbox_params(self):
@@ -216,7 +217,7 @@ class PangolinConfig(DesktopConfig):
 
     @property
     def selected_toolbox_init_args(self):
-        return self._toolbox_controller.get_manager_constructor_params(self._toolbox)
+        return self._toolbox_controller.get_manager_constructor_params(self._toolbox_name)
     
     def _try_make_provider(self):
         if self._current_api == '' or self._controller is None:
@@ -257,13 +258,14 @@ class PangolinConfig(DesktopConfig):
                     if name == 'self':
                         continue
                     mem_args.append(self._convert_param_type(name, default, ann, self._memory_params))
-                memory = self._memory_controller.get_manager(self._memory_manager, *mem_args)
+                memory = self._memory_controller.get_manager(self._memory_manager_name, *mem_args)
                 if not isinstance(memory, MemoryManager):
                     raise PangolinTypeError('memory manager does not implement pangolin_agent.core.interfaces.MemoryManager')
+                self._memory_manager = memory
                 args.append(memory)
 
             if name == 'skill_manager' or name == 'skills' or name == 'skills_manager':
-                if self._skills_manager == 'None':
+                if self._skills_manager_name == 'None':
                     args.append(None)
                     continue
                 skills_args = []
@@ -271,13 +273,13 @@ class PangolinConfig(DesktopConfig):
                     if name == 'self':
                         continue
                     skills_args.append(self._convert_param_type(name, default, ann, self._skills_params))
-                skills = self._skills_controller.get_manager(self._skills_manager, *skills_args)
+                skills = self._skills_controller.get_manager(self._skills_manager_name, *skills_args)
                 if not isinstance(skills, SkillManager):
                     raise PangolinTypeError('skill manager does not implement pangoin_agent.core.interfaces.SkillManager')
                 args.append(skills)
 
             if name == 'toolbox' or name == 'tools' or name == 'toolbox_manager':
-                if self._toolbox == 'None':
+                if self._toolbox_name == 'None':
                     args.append(None)
                     continue
                 tbox_args = []
@@ -285,7 +287,7 @@ class PangolinConfig(DesktopConfig):
                     if name == 'self':
                         continue
                     tbox_args.append(self._convert_param_type(name, default, ann, self._toolbox_params))
-                args.append(self._toolbox_controller.get_manager(self._toolbox, *tbox_args))
+                args.append(self._toolbox_controller.get_manager(self._toolbox_name, *tbox_args))
 
             if name == 'guardrail':
                 args.append(None)
@@ -315,7 +317,6 @@ class PangolinConfig(DesktopConfig):
                 if param_value == '' and 'None' in type_str:
                     return None
                 if 'uuid' in type_str:
-                    print (f'uuid str {param_value}')
                     return UUID(param_value)
                 if 'int' in type_str:
                     return int(param_value)
@@ -330,6 +331,9 @@ class PangolinConfig(DesktopConfig):
                 raise PangolinValueError(f'parameter {name} could not be correctly parsed as the type {type_str}')
         else:
             return default
+
+    def get_chat_history(self):
+        return self._memory_manager.get_history()
 
     def set_view(self, view):
         self.view = view
@@ -358,11 +362,11 @@ class PangolinConfig(DesktopConfig):
         'key': self._key,
         'model': self._model,
         'system_prompt': self._system_prompt,
-        'memory_manager': self._memory_manager,
+        'memory_manager': self._memory_manager_name,
         'memory_params': self._memory_params,
-        'skills_manager': self._skills_manager,
+        'skills_manager': self._skills_manager_name,
         'skills_params': self._skills_params,
-        'toolbox': self._toolbox,
+        'toolbox': self._toolbox_name,
         'toolbox_params': self._toolbox_params,
         # self._guardrail = None
         # self._rag_connection = None
