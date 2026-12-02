@@ -20,7 +20,6 @@ class SkillsSettingsForm():
                 self.config.skills_params[name] = value
 
             for param in self.config.selected_skills_init_args:
-                pass
                 name = param[0]
                 if name not in self.config.skills_params.keys():
                     default = param[1] or ''
@@ -32,5 +31,5 @@ class SkillsSettingsForm():
                         default = str(default)
                     self.config.skills_params[name] = default
 
-                ui.input(label=param[0], value=self.config.skills_params[name] ).classes('w-full').on('keydown.enter', lambda e: update_args(name, e.sender.value)).on('blur',  lambda e: update_args(name, e.sender.value))
+                ui.input(label=param[0], value=self.config.skills_params[name] ).classes('w-full').on('keydown.enter', lambda e, n=name: update_args(n, e.sender.value)).on('blur',  lambda e, n=name: update_args(n, e.sender.value))
 

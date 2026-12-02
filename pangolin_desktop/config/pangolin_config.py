@@ -4,6 +4,8 @@ from ..core.interfaces.desktop_config import DesktopConfig
 from ..core.interfaces.agent_controller import AgentController
 from ..core.interfaces.component_controller import ComponentController
 from pangolin_agent.messages import ChatRecord
+from pangolin_agent.core.exceptions import PangolinValueError, PangolinTypeError
+from pangolin_agent.core.interfaces import MemoryManager, SkillManager, Toolbox, Guardrail, RAGComponent
 import asyncio, json, ast
 from threading import Event
 from pathlib import Path
@@ -238,6 +240,7 @@ class PangolinConfig(DesktopConfig):
         
     def make_runtime(self):
         args = []
+        memory = None
         for name, default in self._controller.get_factory_args(self._current_api):
             if name == 'url' or name == 'base_url':
                 args.append(self._url)
@@ -247,54 +250,43 @@ class PangolinConfig(DesktopConfig):
                 args.append(self._key)
             if name == 'system_prompt':
                 args.append(self._system_prompt)
+
             if name == 'memory_manager' or name == 'memory':
                 mem_args = []
                 for name, default, ann in self.selected_memory_init_args:
                     if name == 'self':
                         continue
-                    if name in self._memory_params.keys():
-                        if ('uuid' in str(ann)):
-                            mem_args.append(UUID(self._memory_params[name]))
-                            continue
-                        if self._memory_params[name] == '' and 'None' in str(ann):
-                            mem_args.append(None)
-                            continue
-                        mem_args.append(self._memory_params[name])
-                    else:
-                        mem_args.append(default)
-                args.append(self._memory_controller.get_manager(self._memory_manager, *mem_args))
+                    mem_args.append(self._convert_param_type(name, default, ann, self._memory_params))
+                memory = self._memory_controller.get_manager(self._memory_manager, *mem_args)
+                if not isinstance(memory, MemoryManager):
+                    raise PangolinTypeError('memory manager does not implement pangolin_agent.core.interfaces.MemoryManager')
+                args.append(memory)
+
             if name == 'skill_manager' or name == 'skills' or name == 'skills_manager':
+                if self._skills_manager == 'None':
+                    args.append(None)
+                    continue
                 skills_args = []
                 for name, default, ann in self.selected_skills_init_args:
                     if name == 'self':
                         continue
-                    if name in self._skills_params.keys():
-                        if ('uuid' in str(ann)):
-                            skills_args.append(UUID(self._skills_params[name]))
-                            continue
-                        if (self._skills_params[name] is None or self._skills_params[name] == '') and 'None' in str(ann):
-                            skills_args.append(None)
-                            continue
-                        skills_args.append(self._skills_params[name])
-                    else:
-                        skills_args.append(default)
-                args.append(self._skills_controller.get_manager(self._skills_manager, *skills_args))
+                    skills_args.append(self._convert_param_type(name, default, ann, self._skills_params))
+                skills = self._skills_controller.get_manager(self._skills_manager, *skills_args)
+                if not isinstance(skills, SkillManager):
+                    raise PangolinTypeError('skill manager does not implement pangoin_agent.core.interfaces.SkillManager')
+                args.append(skills)
+
             if name == 'toolbox' or name == 'tools' or name == 'toolbox_manager':
+                if self._toolbox == 'None':
+                    args.append(None)
+                    continue
                 tbox_args = []
                 for name, default, ann in self.selected_toolbox_init_args:
                     if name == 'self':
                         continue
-                    if name in self._toolbox_params.keys():
-                        if ('uuid' in str(ann)):
-                            tbox_args.append(UUID(self._toolbox_params[name]))
-                            continue
-                        if self._toolbox_params[name] == '' and 'None' in str(ann):
-                            tbox_args.append(None)
-                            continue
-                        tbox_args.append(self._toolbox_params[name])
-                    else:
-                        tbox_args.append(default)
+                    tbox_args.append(self._convert_param_type(name, default, ann, self._toolbox_params))
                 args.append(self._toolbox_controller.get_manager(self._toolbox, *tbox_args))
+
             if name == 'guardrail':
                 args.append(None)
             if name == 'rag_connection' or name == 'rag_component':
@@ -309,9 +301,35 @@ class PangolinConfig(DesktopConfig):
         if name == 'api_kwargs':
             if self._api_kwargs != '':
                 api_kwargs = ast.literal_eval(self._api_kwargs)
+                if not isinstance(api_kwargs, dict):
+                    raise PangolinValueError('api_kwargs must be a python dict {"param", value}')
 
         self._controller.make_runtime(self.current_api, *args, **api_kwargs)
         self.save_config('last_used')
+
+    def _convert_param_type(self, name, default, ann, params):
+        if name in params.keys():
+            type_str = str(ann)
+            param_value = params[name]
+            try:
+                if param_value == '' and 'None' in type_str:
+                    return None
+                if 'uuid' in type_str:
+                    print (f'uuid str {param_value}')
+                    return UUID(param_value)
+                if 'int' in type_str:
+                    return int(param_value)
+                if 'float' in type_str:
+                    return float(param_value)
+                if 'bool' in type_str:
+                    return bool(param_value)
+                if param_value == '':
+                    raise PangolinValueError(f'parameter {name} is a required value')
+                return param_value
+            except Exception as e:
+                raise PangolinValueError(f'parameter {name} could not be correctly parsed as the type {type_str}')
+        else:
+            return default
 
     def set_view(self, view):
         self.view = view

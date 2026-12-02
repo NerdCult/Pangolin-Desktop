@@ -21,8 +21,10 @@ class SettingsView():
             self._build_agent_config_tab()
 
             with ui.row().classes('justify-end w-full mt-4'):
-                    ui.button('Close', on_click=self.dialog.close).props('flat') 
+                    ui.button('Load').props('flat') 
+                    ui.button('Save').props('flat') 
                     ui.button('Apply', on_click=self.close).props('flat') 
+                    ui.button('Close', on_click=self.dialog.close).props('flat') 
 
         self._config_tabs.set_value(self._config_tabs_selection)
         self._config_tabs.on_value_change(self._set_config_tabs_selection)
@@ -31,7 +33,11 @@ class SettingsView():
         self.dialog.open()
 
     def close(self):
-        self.config.make_runtime()
+        try:
+            self.config.make_runtime()
+        except Exception as e:
+            ui.notification(e, color='red')
+            return
         self.dialog.close()
 
     def _set_config_tabs_selection(self, value):

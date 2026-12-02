@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Gene B. Denney. All Rights Reserved.
 
 from nicegui import ui
-from uuid import uuid1
+from uuid import uuid4
 from ..core.interfaces.desktop_config import DesktopConfig
 
 class MemorySettingsForm():
@@ -20,15 +20,14 @@ class MemorySettingsForm():
                 self.config.memory_params[name] = value
 
             for param in self.config.selected_memory_init_args:
-                pass
                 name = param[0]
                 if name not in self.config.memory_params.keys():
-                    default = param[1] or ''
+                    default = param[1]
                     ann= param[2]
                     if not default or default == '':
                         if 'uuid' in str(ann):
-                            default = str(uuid1())
+                            default = str(uuid4())
                     self.config.memory_params[name] = default
 
-                ui.input(label=param[0], value=self.config.memory_params[name] ).classes('w-full').on('keydown.enter', lambda e: update_args(name, e.sender.value)).on('blur',  lambda e: update_args(name, e.sender.value))
+                ui.input(label=name, value=self.config.memory_params[name] ).classes('w-full').on('keydown.enter', lambda e, n=name: update_args(n, e.sender.value)).on('blur',  lambda e, n=name: update_args(n, e.sender.value))
 
