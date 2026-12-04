@@ -11,6 +11,11 @@ class ApiSettingsForm():
         self.current_factory_args_names = [name for name, _ in self._app_manager.runtime_factory_args(self._config.api)]
     
         with ui.column().classes('w-full gap-2'):
+            def name_changed(value):
+                 self._config.name = value.sender.value
+
+            ui.input(label='session name', value=self._config.name).classes('w-full').on('keydown.enter', lambda e: name_changed(e)).on('blur',  lambda e: name_changed(e))
+
             def api_changed(value):
                 self._config.api = value.value
                 rebuild()
@@ -47,7 +52,7 @@ class ApiSettingsForm():
                     first = available_models[0]
                     ui.notification(f'{self._config.model} not in available models selecting {first}')
                     self._config.model = first
-    
+
                 ui.select(options=self._app_manager.available_models(self._config.api, self._config.url, self._config.key), label='model', value= self._config.model,   clearable=False).classes('w-full').on_value_change(model_changed)
 
             def system_prompt_changed(value):
