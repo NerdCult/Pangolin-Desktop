@@ -1,14 +1,13 @@
 # Copyright (c) 2026 Gene B. Denney. All Rights Reserved.
 
 import inspect
+from pangolin_agent.core.interfaces import AgentRuntime
 from ..core.interfaces.agent_controller import AgentController
 
 class PangolinAgentController(AgentController):
 
     def __init__(self):
         self.api_providers_registry = {}
-        self.provider = None
-        self.runtime = None
         try:
             from pangolin_agent.api_providers.open_ai_provider import OpenAIProvider, openai_agent_runtime
             self.register_provider('openai', OpenAIProvider, openai_agent_runtime)
@@ -67,19 +66,13 @@ class PangolinAgentController(AgentController):
     def get_provider_args(self, api):
         return self.api_providers_registry[api]['constructor_params']
 
-    def make_runtime( self, api, *args, **api_kwargs):
+    def make_runtime( self, api, *args, **api_kwargs) -> AgentRuntime:
         ''' 
         set the runtime for the current session
         '''
-        self.runtime = self.api_providers_registry[api]['factory'](*args, **api_kwargs)
+        return self.api_providers_registry[api]['factory'](*args, **api_kwargs)
         
     def get_provider(self, api, *args):
         ''' creates an instance of the API Provider helper class that exposes a list_models() so a user can select from the available models'''
         return self.api_providers_registry[api]['constructor'](*args)
     
-    async def handle_user_message_to_queue(self, record, queue, stop, done):
-        ''' 
-        once self.runtime is set, calls handle_user_message_to_queue on the runtime. 
-        '''
-        if self.runtime:
-            await self.runtime.handle_user_message_to_queue(record=record, queue=queue, stop=stop, done=done)

@@ -3,9 +3,12 @@
 from typing import Any
 from nicegui import ui
 import asyncio
+from threading import Event
 from ..core.interfaces.desktop_view import DesktopView
-from ..core.interfaces.desktop_config import DesktopConfig
-from pangolin_agent.messages import AgentMessage
+from ..core.interfaces.app_manager import AppManager
+from ..core.types.config import Config
+from pangolin_agent.messages import AgentMessage, ChatRecord
+from pangolin_agent.core.interfaces import AgentRuntime
 from .settings_view import SettingsView
 
 
@@ -14,7 +17,7 @@ BUTTON_STYLE = 'whitespace-nowrap'
 class ChatView(DesktopView):
     """Minimal stub implementation of DesktopView."""
 
-    def __init__(self, config: DesktopConfig, dark_mode: bool = True) -> None:
+    def __init__(self, app_manager: AppManager, dark_mode: bool = True) -> None:
         ui.dark_mode(dark_mode)
         ui.add_body_html('''
             <style>
@@ -32,10 +35,13 @@ class ChatView(DesktopView):
             </script>
             ''')
 
-        self.settings_dialog = SettingsView(config, self._reload_chat)
+        self.settings_dialog = SettingsView(app_manager, self.load_config)
+        self._config: Config | None = None
         with ui.column().classes("w-full h-[95vh] min-h-0 text-white"):
-            with ui.row().classes("w-full shrink-0 items-center gap-2 mt-2"):
+            self._header = ui.row().classes("w-full shrink-0 items-center gap-2 mt-2")
+            with self._header:
                 self.settings_button = ui.button("⚙️", on_click=self.settings_dialog.open).classes(BUTTON_STYLE)
+                self._chat_name = ui.label(self._config.name if self._config else 'session name not set')
 
             # Chat area - expands to fill remaining space
             self.chat_column = ui.column().classes("flex-grow overflow-y-auto gap-2 w-full min-h-0 chat-scroll-container")
@@ -47,18 +53,18 @@ class ChatView(DesktopView):
                 self.send_btn.props('id=send-btn')
                 self.stop_btn = ui.button('stop', on_click=self._on_stop, color="red").classes(BUTTON_STYLE)
 
-        self._send_handler: Any = None
-        self._interrupt_cb: Any = None
-        self.current_behavior: str = ''
-        self.current_markdown = None
-        self.current_content = ''
-        self._accordian = None
         self.auto_collapse_accordian = True
         self.auto_scroll = True
         self.show_thinking = True
         self.show_tool_calls = True
-        self.config = config
-        self.config.set_view(self)
+        self._send_handler: Any = None
+        self._interrupt_cb: Any = None
+        self._current_behavior: str = ''
+        self._current_markdown = None
+        self._current_content = ''
+        self._accordian = None
+        self._app_manager: AppManager = app_manager
+        self._session: AgentRuntime | None = None
         self._queue = asyncio.Queue()
 
         def poll():
@@ -78,7 +84,6 @@ class ChatView(DesktopView):
                         self.add_message(temp_msg)
                         temp_msg = msg
 
-                return False
             except asyncio.QueueEmpty:                
                 self.add_message(temp_msg)
                 return False
@@ -89,7 +94,9 @@ class ChatView(DesktopView):
 
     def _reload_chat(self):
         self.chat_column.clear()
-        history = self.config.get_chat_history()
+        if not self._session:
+            return
+        history = self._session.memory_manager.get_history()
         with self.chat_column:
             for cr in history:
                if cr.role == 'assistant' and cr.content:
@@ -109,9 +116,9 @@ class ChatView(DesktopView):
             ui.timer(0, self._scroll_to_bottom, once=True)
 
     def _reset_current(self):
-        self.current_content = ''
-        self.current_behavior = ''
-        self.current_markdown = None
+        self._current_content = ''
+        self._current_behavior = ''
+        self._current_markdown = None
 
     def _scroll_to_bottom(self):
         if self.auto_scroll:
@@ -137,6 +144,13 @@ class ChatView(DesktopView):
         if self._interrupt_cb:
             self._interrupt_cb()
 
+    def load_config(self, config: Config):
+        self._config = config
+        self._session = self._app_manager.make_runtime(self._config)
+        self._chat_name.set_text(self._config.name)
+        self._reload_chat()
+        self._wire_session(self._session)
+
     def set_on_send(self, handler: callable):
         self._send_handler = handler
 
@@ -149,56 +163,70 @@ class ChatView(DesktopView):
         if message.behavior == 'tool_calls':
             if not self.show_tool_calls:
                 return
-            if self.current_behavior != 'tool_calls':
+            if self._current_behavior != 'tool_calls':
                 if self._accordian:
                     if self.auto_collapse_accordian:
                         self._accordian.close()
                     self._accordian = None
-                self.current_behavior = 'tool_calls'
+                self._current_behavior = 'tool_calls'
                 with self.chat_column:
                     self._accordian = ui.expansion('tool call')
                     self._accordian.open()
                     with self._accordian:
-                        self.current_markdown = ui.markdown('').classes('self-start bg-yellow-900 text-white p-2 rounded-lg max-w-[80%]')
-                        self.current_content = ''
+                        self._current_markdown = ui.markdown('').classes('self-start bg-yellow-900 text-white p-2 rounded-lg max-w-[80%]')
+                        self._current_content = ''
 
         if message.behavior == 'thinking':
             if not self.show_thinking:
                 return
-            if self.current_behavior != 'thinking':
+            if self._current_behavior != 'thinking':
                 if self._accordian:
                     if self.auto_collapse_accordian:
                         self._accordian.close()
                     self._accordian = None
-                self.current_behavior = 'thinking'
+                self._current_behavior = 'thinking'
                 with self.chat_column:
                     self._accordian = ui.expansion('thinking')
                     self._accordian.open()
                     with self._accordian:
-                        self.current_markdown = ui.markdown('').classes('self-start bg-gray-700 break-words text-white p-2 rounded-lg max-w-[80%]')
-                        self.current_content = ''
+                        self._current_markdown = ui.markdown('').classes('self-start bg-gray-700 break-words text-white p-2 rounded-lg max-w-[80%]')
+                        self._current_content = ''
 
-        if message.behavior == 'replying' and self.current_behavior != 'replying':
+        if message.behavior == 'replying' and self._current_behavior != 'replying':
             if self._accordian:
                 if self.auto_collapse_accordian:
                     self._accordian.close()
                 self._accordian = None
-            self.current_behavior = 'replying'
+            self._current_behavior = 'replying'
             with self.chat_column:
-                self.current_markdown = ui.markdown('').classes('self-start bg-emerald-900 break-words text-white p-2 rounded-lg max-w-[80%]')
-                self.current_content = ''
+                self._current_markdown = ui.markdown('').classes('self-start bg-emerald-900 break-words text-white p-2 rounded-lg max-w-[80%]')
+                self._current_content = ''
 
         if message.behavior == 'error':
-            if self.current_behavior != 'error':
-                self.current_behavior = 'error'
+            if self._current_behavior != 'error':
+                self._current_behavior = 'error'
                 with self.chat_column:
-                    self.current_markdown = ui.markdown('').classes('self-start bg-red-900 text-white p-2 rounded-lg max-w-[80%]')
-                    self.current_content = ''
+                    self._current_markdown = ui.markdown('').classes('self-start bg-red-900 text-white p-2 rounded-lg max-w-[80%]')
+                    self._current_content = ''
 
         if message.behavior == 'done':
             return
 
-        self.current_content += message.content
-        self.current_markdown.set_content(self.current_content if self.current_behavior != 'tool_calls' else f"``` {self.current_content} ```")     
+        self._current_content += message.content
+        self._current_markdown.set_content(self._current_content if self._current_behavior != 'tool_calls' else f"``` {self._current_content} ```")     
         self._scroll_to_bottom()
 
+    def _wire_session(self, session: AgentRuntime):
+        stop: Event = Event()
+        done: Event = Event()
+
+        def on_send(record: ChatRecord, queue: asyncio.Queue):
+             stop.clear()
+             done.clear()
+             _ = asyncio.create_task(session.handle_user_message_to_queue(record, queue, stop, done))
+
+        def on_interupt():
+            stop.set()
+
+        self.set_on_interrupt(on_interupt)
+        self.set_on_send(on_send)

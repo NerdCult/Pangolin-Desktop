@@ -2,32 +2,40 @@
 
 from nicegui import ui
 from uuid import uuid4
-from ..core.interfaces.desktop_config import DesktopConfig
+from ..core.interfaces.app_manager import AppManager
+from ..core.types.config import Config
 
 class MemorySettingsForm():
-    def __init__(self, config: DesktopConfig, rebuild: callable):
-        self.config = config
+    def __init__(self, app_manager: AppManager, config: Config, rebuild: callable):
+        self._app_manager = app_manager
+        self._config = config
         self._column = ui.column().classes('w-full gap-2')
 
         with self._column:
             def memory_changed(value):
-                self.config.memory_manager = value.value
+                self._config.memory_manager_name = value.value
                 rebuild()
 
-            ui.select(options=self.config.available_memory_managers, label='memory manager', value= self.config.memory_manager, clearable=False).classes('w-full').on_value_change(memory_changed)
+            if self._config.memory_manager_name not in self._app_manager.available_memory_managers():
+                first = self._app_manager.available_memory_managers()[0]
+                ui.notification(f'{self._config.memory_manager_name} not in available memory managers selecting {first}')
+                self._config.memory_manager_name = first
+                
+            ui.select(options=self._app_manager.available_memory_managers(), label='memory manager', value= self._config.memory_manager_name, clearable=False).classes('w-full').on_value_change(memory_changed)
          
             def update_args(name, value):
-                self.config.memory_params[name] = value
+                self._config.memory_manager_args[name] = value
 
-            for param in self.config.selected_memory_init_args:
+            for param in self._app_manager.memory_init_args(self._config.memory_manager_name):
                 name = param[0]
-                if name not in self.config.memory_params.keys():
+                if name not in self._config.memory_manager_args.keys():
                     default = param[1]
                     ann= param[2]
                     if not default or default == '':
                         if 'uuid' in str(ann):
-                            default = str(uuid4())
-                    self.config.memory_params[name] = default
+                            self._config.memory_manager_args[name] =str(uuid4())
+                            continue
+                    self._config.memory_manager_args[name] = default
 
-                ui.input(label=name, value=self.config.memory_params[name] ).classes('w-full').on('keydown.enter', lambda e, n=name: update_args(n, e.sender.value)).on('blur',  lambda e, n=name: update_args(n, e.sender.value))
+                ui.input(label=name, value=self._config.memory_manager_args[name] ).classes('w-full').on('keydown.enter', lambda e, n=name: update_args(n, e.sender.value)).on('blur',  lambda e, n=name: update_args(n, e.sender.value))
 

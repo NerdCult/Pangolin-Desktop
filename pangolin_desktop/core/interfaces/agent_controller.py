@@ -1,10 +1,7 @@
 # Copyright (c) 2026 Gene B. Denney. All Rights Reserved.
 
-from pangolin_agent.messages import ChatRecord
-from pangolin_agent.core.interfaces import Provider
+from pangolin_agent.core.interfaces import Provider, AgentRuntime
 from typing import Protocol
-from threading import Event
-from asyncio import Queue
 
 class AgentController(Protocol):
     def register_provider(self, api_name, provider_class: Provider, factory: callable):...
@@ -14,10 +11,9 @@ class AgentController(Protocol):
     
     def get_factory_args(self, api: str) -> list[tuple]: ...
     
-    def make_runtime(self, *args, **api_kwargs): ...
+    def make_runtime(self, *args, **api_kwargs) -> AgentRuntime: ...
 
     def get_provider(self, *args):...
 
     def get_provider_args(self, api: str):...
 
-    def handle_user_message_to_queue(self, record: ChatRecord | str, queue: Queue, stop: Event, done: Event) -> None:...

@@ -2,18 +2,10 @@
 
 from nicegui import ui
 from .views.chat_view import ChatView
-from .controllers.pangolin_agent_controller import PangolinAgentController
-from .controllers.memory_manager_controller import MemoryManagerController
-from .controllers.skill_manager_controller import SkillManagerController
-from .controllers.toolbox_controller import ToolboxController
-from .config.pangolin_config import PangolinConfig
+from .app_managers.pangolin_manager import PangolinManager
 
 def run() -> None:
-    agent_controller = PangolinAgentController()
-    memory_controller = MemoryManagerController()
-    skills_controller = SkillManagerController()
-    toolbox_controller = ToolboxController()
-    config = PangolinConfig(agent_controller, memory_controller, skills_controller, toolbox_controller)
-    _ = ChatView(config)
+    app_manager = PangolinManager()
+    _ = ChatView(app_manager)
 
     ui.run(native=True, title="Pangolin Desktop")

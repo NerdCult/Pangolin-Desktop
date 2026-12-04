@@ -1,20 +1,26 @@
 # Copyright (c) 2026 Gene B. Denney. All Rights Reserved.
 
+import json
 from nicegui import ui
-from ..core.interfaces.desktop_config import DesktopConfig
+from pathlib import Path
+from ..core.interfaces.app_manager import AppManager
+from ..core.types.config import Config
 from .api_settings_form import ApiSettingsForm
 from .memory_settings_form import MemorySettingsForm
 from .skills_settings_form import SkillsSettingsForm
 from .toolbox_settings_form import ToolboxSettingsForm
 
 class SettingsView():
-    def __init__(self, config: DesktopConfig, reload_chat: callable):
-        self.dialog = ui.dialog().props('persistent').style('background:#2d3748;color:#f9fafb;border-radius:0.5rem')
-        self.config = config
-        self._reload_chat = reload_chat
+    def __init__(self, app_manager: AppManager, load_config: callable):
+        self._save_path = Path.cwd().joinpath(f'sessions')
+        self._save_path.mkdir(parents=True, exist_ok=True)
+        self._app_manager = app_manager
+        self._load_config = load_config
         self._config_tabs = None
         self._config_tabs_selection = 'api'
-        self.rebuild_form()
+
+        self.dialog = ui.dialog().props('persistent').style('background:#2d3748;color:#f9fafb;border-radius:0.5rem')
+
 
     def rebuild_form(self):
         self.dialog.clear()
@@ -31,6 +37,8 @@ class SettingsView():
         self._config_tabs.on_value_change(self._set_config_tabs_selection)
 
     def open(self):
+        self.read_config(None)
+        self.rebuild_form()
         self.dialog.open()
 
     def close(self):
@@ -38,8 +46,9 @@ class SettingsView():
 
     def apply(self):
         try:
-            self.config.make_runtime()
-            self._reload_chat()
+            self.save_config('last_used')
+            self._app_manager.config = self._config
+            self._load_config(self._config)
             self.dialog.close()
         except Exception as e:
             ui.notification(e, color='red')
@@ -58,11 +67,43 @@ class SettingsView():
 
         with ui.tab_panels(self._config_tabs).classes('w-full h-[80%] grow'):
             with ui.tab_panel('api'):
-                ApiSettingsForm(self.config, self.rebuild_form)
+                ApiSettingsForm(self._app_manager, self._config, self.rebuild_form)
             with ui.tab_panel('memory'):
-                MemorySettingsForm(self.config, self.rebuild_form)
+                MemorySettingsForm(self._app_manager, self._config, self.rebuild_form)
             with ui.tab_panel('skills'):
-                SkillsSettingsForm(self.config, self.rebuild_form)
+                SkillsSettingsForm(self._app_manager, self._config, self.rebuild_form)
             with ui.tab_panel('toolbox'):
-                ToolboxSettingsForm(self.config, self.rebuild_form)
+                ToolboxSettingsForm(self._app_manager, self._config, self.rebuild_form)
 
+
+    def save_config(self, name: str):
+        with open(self._save_path.joinpath(f'{name}.json'), mode='w') as config_file:
+            config_file.write(self._config.to_json())
+
+    def read_config(self, path):
+
+        if not path:
+            path = Path(self._save_path).joinpath('last_used.json')
+        if path.exists():
+            with open(path, mode='r') as config_file:
+                self._config = Config.from_json(config_file.read())
+        else:
+            self._config = Config(
+                name='default',
+                api='',
+                url='',
+                key='',
+                model='',
+                system_prompt='',
+                api_kwargs='{}',
+                max_tokens=8000,
+                max_rounds=10,
+                memory_manager_name='',
+                memory_manager_args={},
+                skill_manager_name='',
+                skill_manager_args={},
+                toolbox_name='',
+                toolbox_args={},
+                guardrail_name='',
+                guardrail_args={}
+            )
