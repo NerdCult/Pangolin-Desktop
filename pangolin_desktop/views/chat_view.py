@@ -116,7 +116,7 @@ class ChatView:
                if cr.role == 'assistant' and cr.content:
                    for part in cr.content:
                        if part.type == 'text':
-                           ui.markdown(part.data['text']).classes('self-start bg-blue-900 break-words text-white p-2 rounded-lg max-w-[80%]  ')
+                           ui.markdown(part.data['text']).classes('self-start bg-blue-900 break-words text-white p-2 rounded-lg max-w-[80%]  ').style('user-select: text')
 
                if cr.tool_calls:
                    for tc in cr.tool_calls:
@@ -126,7 +126,7 @@ class ChatView:
                if cr.role == 'user' and cr.content:
                    for part in cr.content:
                        if part.type == 'text':
-                           ui.markdown(part.data['text']).classes('self-end bg-emerald-900 break-words text-white p-2 rounded-lg max-w-[80%]')
+                           ui.markdown(part.data['text']).classes('self-end bg-emerald-900 break-words text-white p-2 rounded-lg max-w-[80%]').style('user-select: text')
             ui.timer(0, self._scroll_to_bottom, once=True)
 
     def _reset_current(self):
@@ -160,7 +160,7 @@ class ChatView:
             self.input_box.value = ''
 
             with self.chat_column:
-                ui.markdown(user_input).classes('self-end bg-emerald-900 break-words text-white p-2 rounded-lg max-w-[80%]')
+                ui.markdown(user_input).classes('self-end bg-emerald-900 break-words text-white p-2 rounded-lg max-w-[80%]').style('user-select: text')
                 self._scroll_to_bottom()
             
             self._send_handler(user_input, self._queue)
@@ -230,7 +230,7 @@ class ChatView:
                 self._accordian = None
             self._current_behavior = 'replying'
             with self.chat_column:
-                self._current_markdown = ui.markdown('').classes('self-start  bg-blue-900  break-words text-white p-2 rounded-lg max-w-[80%]')
+                self._current_markdown = ui.markdown('').classes('self-start  bg-blue-900  break-words text-white p-2 rounded-lg max-w-[80%]').style('user-select: text')
                 self._current_content = ''
 
         if message.behavior == 'error':

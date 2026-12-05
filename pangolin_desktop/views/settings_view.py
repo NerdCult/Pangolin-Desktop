@@ -130,7 +130,9 @@ class SettingsView():
             self.read_config(Path(self._save_path).joinpath(f'{choice}.json'))
         def on_cancel():
             pass
-        choicesDialog = ChoicesDialog(configs, on_confirm=on_confirm, on_cancel=on_cancel, label='Select a session configuration:')
+        def on_delete(choice: str):
+            Path(self._save_path).joinpath(f'{choice}.json').unlink(missing_ok=True)
+        choicesDialog = ChoicesDialog(configs, on_confirm=on_confirm, on_cancel=on_cancel, on_delete_choice=on_delete, label='Select a session configuration:')
         choicesDialog.open()
 
     def read_config(self, path):
