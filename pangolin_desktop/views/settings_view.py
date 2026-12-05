@@ -9,6 +9,7 @@ from .api_settings_form import ApiSettingsForm
 from .memory_settings_form import MemorySettingsForm
 from .skills_settings_form import SkillsSettingsForm
 from .toolbox_settings_form import ToolboxSettingsForm
+from .confirm_dialog import ConfirmDialog
 
 class SettingsView():
     def __init__(self, app_manager: AppManager, load_config: callable):
@@ -28,8 +29,8 @@ class SettingsView():
             self._build_agent_config_tab()
 
             with ui.row().classes('justify-end w-full mt-4'):
-                    ui.button('Load').props('flat') 
-                    ui.button('Save').props('flat') 
+                    ui.button('Load', on_click=self.present_config_files).props('flat') 
+                    ui.button('Save', on_click=self.save_current_config).props('flat') 
                     ui.button('Apply', on_click=self.apply).props('flat') 
                     ui.button('Close', on_click=self.dialog.close).props('flat') 
 
@@ -76,9 +77,25 @@ class SettingsView():
                 ToolboxSettingsForm(self._app_manager, self._config, self.rebuild_form)
 
 
-    def save_config(self, name: str):
+    def save_config(self, name: str = ''):
+        if name == '':
+            name = self._config.name
         with open(self._save_path.joinpath(f'{name}.json'), mode='w') as config_file:
             config_file.write(self._config.to_json())
+
+    def save_current_config(self):
+        if Path(self._save_path).joinpath(f'{self._config.name}.json').exists():
+            def on_yes():
+                self.save_config()
+            def on_no():
+                return
+            confirmDialog = ConfirmDialog(f'Config "{self._config.name}" already exists. Do you want to overwrite?', on_yes=on_yes, on_no=on_no)
+            confirmDialog.open()
+        else:
+            self.save_config(self._config.name)
+
+    def present_config_files(self):
+        pass
 
     def read_config(self, path):
 
