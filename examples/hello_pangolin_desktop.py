@@ -33,7 +33,7 @@ def run() -> None:
     '''
     save your key to file and provide the path to the file
     '''
-    # app_manager.key_registry.register_key('gemini', 'file', 'my key file')
+    # app_manager.key_registry.register_key('gemini', 'file', './gemini')
     _ = ChatView(app_manager)
 
     ui.run(native=True, title="Pangolin Desktop")
