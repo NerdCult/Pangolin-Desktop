@@ -247,6 +247,12 @@ class ChatView:
         self._current_markdown.set_content(self._current_content if self._current_behavior != 'tool_calls' else f"``` {self._current_content} ```")     
         self._scroll_to_bottom()
 
+    def _set_on_send(self, handler):
+        self._send_handler = handler
+
+    def _set_on_stop(self, handler):
+        self._interrupt_cb = handler
+
     def _wire_session(self, session: AgentRuntime):
         '''
         connect to the session to populate the queue and set the stop and done events 
@@ -262,5 +268,5 @@ class ChatView:
         def on_interupt():
             stop.set()
 
-        self._interrupt_cb = on_interupt
-        self._on_send = on_send
+        self._set_on_stop(on_interupt)
+        self._set_on_send(on_send)
