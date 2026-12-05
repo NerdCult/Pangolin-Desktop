@@ -8,6 +8,7 @@ from .api_settings_form import ApiSettingsForm
 from .memory_settings_form import MemorySettingsForm
 from .skills_settings_form import SkillsSettingsForm
 from .toolbox_settings_form import ToolboxSettingsForm
+from .guardrail_settings_form import GuardrailSettingsForm
 from .confirm_dialog import ConfirmDialog
 from .choices_dialog import ChoicesDialog
 
@@ -94,7 +95,8 @@ class SettingsView():
                 SkillsSettingsForm(self._app_manager, self._config, self.rebuild_form)
             with ui.tab_panel('toolbox'):
                 ToolboxSettingsForm(self._app_manager, self._config, self.rebuild_form)
-
+            with ui.tab_panel('guardrail'):
+                GuardrailSettingsForm(self._app_manager, self._config, self.rebuild_form)
 
     def save_config(self, name: str = ''):
         '''

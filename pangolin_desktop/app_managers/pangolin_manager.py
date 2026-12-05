@@ -5,7 +5,7 @@ from ..core.interfaces.runtime_registry import RuntimeRegistry
 from ..core.interfaces.component_registry import ComponentRegistry
 from ..core.interfaces.key_registry import KeyRegistry
 from ..core.types.config import Config
-from ..registries import PangolinRuntimeRegistry, MemoryManagerRegistry, SkillManagerRegistry, ToolboxRegistry, PangolinKeyRegistry
+from ..registries import PangolinRuntimeRegistry, MemoryManagerRegistry, SkillManagerRegistry, ToolboxRegistry, PangolinKeyRegistry, GuardrailRegistry
 from pangolin_agent.core.exceptions import PangolinValueError, PangolinTypeError
 from pangolin_agent.core.interfaces import MemoryManager, SkillManager
 import ast
@@ -18,7 +18,8 @@ class PangolinManager(AppManager):
             memory_registry: ComponentRegistry = MemoryManagerRegistry(), 
             skills_registry: ComponentRegistry = SkillManagerRegistry(), 
             toolbox_registry: ComponentRegistry = ToolboxRegistry(),
-            key_registry: KeyRegistry = PangolinKeyRegistry()
+            key_registry: KeyRegistry = PangolinKeyRegistry(),
+            guardrail_registry: GuardrailRegistry = GuardrailRegistry()
             ):
         self.view = None
         self.runtime_registry = runtime_registry
@@ -26,6 +27,7 @@ class PangolinManager(AppManager):
         self.skills_registry = skills_registry
         self.toolbox_registry = toolbox_registry
         self.key_registry = key_registry
+        self.guardrail_registry = guardrail_registry
 
     #### api/models ####
 
@@ -74,11 +76,19 @@ class PangolinManager(AppManager):
 
     #### TOOLBOX ####
 
-    def available_toolbox_managers(self):
+    def available_toolboxes(self):
         return self.toolbox_registry.available_managers
 
     def toolbox_init_args(self, toolbox_name):
         return self.toolbox_registry.get_manager_constructor_params(toolbox_name)
+
+    #### GUARDRAIL ####
+
+    def available_guardrails(self):
+        return self.guardrail_registry.available_managers
+
+    def guardrail_init_args(self, guardrail_name):
+        return self.guardrail_registry.get_manager_constructor_params(guardrail_name)
     
     #### keys ####
     def available_keys(self):

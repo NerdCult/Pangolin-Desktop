@@ -14,19 +14,19 @@ class ToolboxSettingsForm():
         with self._column:
     #### toolbox selection ####
             def toolbox_changed(value):
-                self._app_manager.toolbox = value.value
+                self._config.toolbox_name = value.value
                 rebuild()
 
-            if self._config.toolbox_name not in self._app_manager.available_toolbox_managers():
-                first = self._app_manager.available_toolbox_managers()[0]
+            if self._config.toolbox_name not in self._app_manager.available_toolboxes():
+                first = self._app_manager.available_toolboxes()[0]
                 ui.notification(f'{self._config.toolbox_name} not in available toolboxes selecting {first}')
                 self._config.toolbox_name = first
 
-            ui.select(options=self._app_manager.available_toolbox_managers(), label='toolbox', value= self._config.toolbox_name, clearable=False).classes('w-full').on_value_change(toolbox_changed)
+            ui.select(options=self._app_manager.available_toolboxes(), label='toolbox', value= self._config.toolbox_name, clearable=False).classes('w-full').on_value_change(toolbox_changed)
             
     #### dynamically create inputs for params ####
             def update_args(name, value):
-                self._app_manager.toolbox_params[name] = value
+                self._config.toolbox_args[name] = value
 
             for param in self._app_manager.toolbox_init_args(self._config.toolbox_name):
                 name = param[0]
@@ -38,7 +38,7 @@ class ToolboxSettingsForm():
                             default = str(uuid1())
                     if 'Path' in str(ann):
                         default = str(default)
-                    self.self._config.toolbox_args[name] = default
+                    self._config.toolbox_args[name] = default
 
                 ui.input(label=param[0], value=self._config.toolbox_args[name] ).classes('w-full').on('keydown.enter', lambda e, n=name: update_args(n, e.sender.value)).on('blur',  lambda e, n=name: update_args(n, e.sender.value))
 

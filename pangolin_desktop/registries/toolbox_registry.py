@@ -9,8 +9,8 @@ class ToolboxRegistry(ComponentRegistry):
         self._toolbox_manager_registry = {}
         def dummy():
             return None
+        self._toolbox_manager_registry['None'] = {'constructor': dummy, 'constructor_params': []}
         if load_pa_built_ins:
-            self._toolbox_manager_registry['None'] = {'constructor': dummy, 'constructor_params': []}
             self.register_manager('basic', BasicToolbox)
             self.register_manager('pangolin', PangolinToolbox)
 
