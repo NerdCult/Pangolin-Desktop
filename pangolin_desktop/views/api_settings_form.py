@@ -30,7 +30,7 @@ class ApiSettingsForm():
 
             if self._config.api not in self._app_manager.available_apis():
                 first = self._app_manager.available_apis()[0]
-                ui.notification(f'{self._config.api} not in available apis sellecting {first}')
+                ui.notification(f'{self._config.api} not in available apis selecting {first}')
                 self._config.api = first
             
             ui.select(options=self._app_manager.available_apis(), label='API', value= self._config.api, clearable=False).classes('w-full').on_value_change(api_changed)
@@ -48,7 +48,12 @@ class ApiSettingsForm():
             def key_changed(value):
                  self._config.key =  value.value
                  rebuild()
-            
+
+            if not self._config.key in self._app_manager.available_keys():
+                first = self._app_manager.available_keys()[0]
+                ui.notification(f'{self._config.key} not in available keys selecting {first}')
+                self._config.key = first
+                
             ui.select(options=self._app_manager.available_keys(), label='key', value= self._config.key, clearable=False).classes('w-full').on_value_change(key_changed)
 
             #ui.input(label='key', value=self._config.key).classes('w-full').on('keydown.enter', lambda e: key_changed(e)).on('blur', lambda e: key_changed(e))

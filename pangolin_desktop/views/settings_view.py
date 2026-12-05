@@ -83,6 +83,7 @@ class SettingsView():
             name = self._config.name
         with open(self._save_path.joinpath(f'{name}.json'), mode='w') as config_file:
             config_file.write(self._config.to_json())
+        ui.notification(f'{self._config.name} saved successfully')
 
     def save_current_config(self):
         if Path(self._save_path).joinpath(f'{self._config.name}.json').exists():

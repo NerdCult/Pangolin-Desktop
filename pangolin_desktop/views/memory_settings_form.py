@@ -37,5 +37,13 @@ class MemorySettingsForm():
                             continue
                     self._config.memory_manager_args[name] = default
 
-                ui.input(label=name, value=self._config.memory_manager_args[name] ).classes('w-full').on('keydown.enter', lambda e, n=name: update_args(n, e.sender.value)).on('blur',  lambda e, n=name: update_args(n, e.sender.value))
+                input = ui.input(label=name, value=self._config.memory_manager_args[name] ).classes('w-full').on('keydown.enter', lambda e, n=name: update_args(n, e.sender.value)).on('blur',  lambda e, n=name: update_args(n, e.sender.value))
 
+                if 'uuid' in str(param[2]):
+                    arg_key = name
+                    uuid_input = input
+                    def new_uuid():
+                        new = str(uuid4())
+                        self._config.memory_manager_args[arg_key] = new
+                        uuid_input.value = new
+                    ui.button(text='new uuid', on_click=new_uuid)
