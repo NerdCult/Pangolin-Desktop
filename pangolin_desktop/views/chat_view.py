@@ -41,7 +41,7 @@ class ChatView(DesktopView):
             self._header = ui.row().classes("w-full shrink-0 items-center gap-2 mt-2")
             with self._header:
                 self.settings_button = ui.button("⚙️", on_click=self.settings_dialog.open).classes(BUTTON_STYLE)
-                self._chat_name = ui.label(self._config.name if self._config else 'session name not set')
+                self._session_summary_label = ui.label(self._get_session_summary() if self._config else 'session name not set')
 
             # Chat area - expands to fill remaining space
             self.chat_column = ui.column().classes("flex-grow overflow-y-auto gap-2 w-full min-h-0 chat-scroll-container")
@@ -91,6 +91,9 @@ class ChatView(DesktopView):
         ui.timer(0.1, poll)
 
         self.settings_dialog.open()
+
+    def _get_session_summary(self):
+        return f'session: {self._config.name} api: {self._config.api} model: {self._config.model} '
 
     def _reload_chat(self):
         self.chat_column.clear()
@@ -147,7 +150,7 @@ class ChatView(DesktopView):
     def load_config(self, config: Config):
         self._config = config
         self._session = self._app_manager.make_runtime(self._config)
-        self._chat_name.set_text(self._config.name)
+        self._session_summary_label.set_text(self._get_session_summary())
         self._reload_chat()
         self._wire_session(self._session)
 

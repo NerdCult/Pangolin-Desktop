@@ -3,20 +3,22 @@
 from nicegui import ui
 
 class ChoicesDialog:
-    def __init__(self, choices: list[str], on_confirm: callable[str], on_cancel: callable):
+    def __init__(self, choices: list[str], on_confirm: callable[str], on_cancel: callable, label: str = 'Make a selection:'):
         self._dialog = ui.dialog().props('persistent').style('background:#2d3748;color:#f9fafb;border-radius:0.5rem')
         self._on_confirm = on_confirm
         self._on_cancel = on_cancel
         self._chosen = choices[0]
+        self._label_text = label
         def choice_changed(value):
             self._chosen = value.value
 
         with self._dialog:
             with ui.column():
+                ui.label(self._label_text)
                 ui.select(options=choices, value=self._chosen, clearable=False).classes('w-full').on_value_change(choice_changed)
                 with ui.row().classes("w-full shrink-0 items-center gap-2 mt-2 h-auto min-h-0"):
-                    ui.button(text='yes', on_click=self._confirm)
-                    ui.button(text='no', on_click=self._cancel)
+                    ui.button(text='confirm', on_click=self._confirm)
+                    ui.button(text='cancel', on_click=self._cancel)
 
     def _confirm(self):
         try:

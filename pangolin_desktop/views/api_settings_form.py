@@ -1,5 +1,6 @@
 # Copyright (c) 2026 Gene B. Denney. All Rights Reserved.
 
+import re
 from nicegui import ui
 from ..core.interfaces.app_manager import AppManager
 from ..core.types.config import Config
@@ -12,9 +13,16 @@ class ApiSettingsForm():
     
         with ui.column().classes('w-full gap-2'):
             def name_changed(value):
-                 self._config.name = value.sender.value
+                 val = value.sender.value
+                 cleaned = re.sub(r'[^a-zA-Z0-9 _-]', '', val)
+                 if cleaned != val:
+                      val = cleaned
+                      ui.notification('Invalid characters removed')
+                      self._name_input.value = val
 
-            ui.input(label='session name', value=self._config.name).classes('w-full').on('keydown.enter', lambda e: name_changed(e)).on('blur',  lambda e: name_changed(e))
+                 self._config.name = val
+
+            self._name_input = ui.input(label='session name', value=self._config.name).classes('w-full').on('keydown.enter', lambda e: name_changed(e)).on('blur',  lambda e: name_changed(e))
 
             def api_changed(value):
                 self._config.api = value.value
