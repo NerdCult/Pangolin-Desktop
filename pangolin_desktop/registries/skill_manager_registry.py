@@ -5,14 +5,15 @@ from ..core.interfaces.component_registry import ComponentRegistry
 from pangolin_agent import SimpleSkillManager, AdvancedSkillManager, RAGSkillManager
 
 class SkillManagerRegistry(ComponentRegistry):
-    def __init__(self):
+    def __init__(self, load_pa_built_ins: bool = True):
         self._skills_manager_registry = {}
         def dummy():
             return None
         self._skills_manager_registry['None'] = {'constructor': dummy, 'constructor_params': []}
-        self.register_manager('simple', SimpleSkillManager)
-        self.register_manager('advanced', AdvancedSkillManager)
-        self.register_manager('rag', RAGSkillManager)
+        if load_pa_built_ins:
+            self.register_manager('simple', SimpleSkillManager)
+            self.register_manager('advanced', AdvancedSkillManager)
+            self.register_manager('rag', RAGSkillManager)
 
     @property
     def available_managers(self):

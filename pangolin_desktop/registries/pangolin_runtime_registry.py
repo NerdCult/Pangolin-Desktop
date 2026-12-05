@@ -2,27 +2,29 @@
 
 import inspect
 from pangolin_agent.core.interfaces import AgentRuntime
+from pangolin_agent.core.exceptions import PangolinImportError
 from ..core.interfaces.runtime_registry import RuntimeRegistry
 
 class PangolinRuntimeRegistry(RuntimeRegistry):
 
-    def __init__(self):
+    def __init__(self, load_pa_built_ins: bool = True):
         self.api_providers_registry = {}
-        try:
-            from pangolin_agent.api_providers.open_ai_provider import OpenAIProvider, openai_agent_runtime
-            self.register_provider('openai', OpenAIProvider, openai_agent_runtime)
-        except Exception as e:
-            print (e)
-        try:
-            from pangolin_agent.api_providers.anthropic_provider import AnthropicProvider, anthropic_agent_runtime
-            self.register_provider('anthropic', AnthropicProvider, anthropic_agent_runtime)
-        except Exception as e:
-            print (e)
-        try:
-            from pangolin_agent.api_providers.gemini_provider import GeminiProvider, gemini_agent_runtime
-            self.register_provider('gemini', GeminiProvider, gemini_agent_runtime)
-        except Exception as e:
-            print (e)
+        if load_pa_built_ins:
+            try:
+                from pangolin_agent.api_providers.open_ai_provider import OpenAIProvider, openai_agent_runtime
+                self.register_provider('openai', OpenAIProvider, openai_agent_runtime)
+            except PangolinImportError as e:
+                print (e)
+            try:
+                from pangolin_agent.api_providers.anthropic_provider import AnthropicProvider, anthropic_agent_runtime
+                self.register_provider('anthropic', AnthropicProvider, anthropic_agent_runtime)
+            except PangolinImportError as e:
+                print (e)
+            try:
+                from pangolin_agent.api_providers.gemini_provider import GeminiProvider, gemini_agent_runtime
+                self.register_provider('gemini', GeminiProvider, gemini_agent_runtime)
+            except PangolinImportError as e:
+                print (e)
 
     def register_provider(self, api_name, provider_class, factory):
         '''
@@ -58,12 +60,15 @@ class PangolinRuntimeRegistry(RuntimeRegistry):
 
     @property
     def available_apis(self):
+        ''' the list of registered api options '''
         return [ a for a in self.api_providers_registry.keys()]
 
     def get_factory_args(self, api: str):
+        ''' get the args for the specified api's runtime factory'''
         return self.api_providers_registry[api]['factory_params']
 
     def get_provider_args(self, api):
+        ''' get the args for the specified api's provider'''
         return self.api_providers_registry[api]['constructor_params']
 
     def make_runtime( self, api, *args, **api_kwargs) -> AgentRuntime:

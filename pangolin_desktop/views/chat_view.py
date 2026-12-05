@@ -4,7 +4,6 @@ from typing import Any
 from nicegui import ui
 import asyncio
 from threading import Event
-from ..core.interfaces.desktop_view import DesktopView
 from ..core.interfaces.app_manager import AppManager
 from ..core.types.config import Config
 from pangolin_agent.messages import AgentMessage, ChatRecord
@@ -14,7 +13,7 @@ from .settings_view import SettingsView
 
 BUTTON_STYLE = 'whitespace-nowrap'
 
-class ChatView(DesktopView):
+class ChatView:
     """Minimal stub implementation of DesktopView."""
 
     def __init__(self, app_manager: AppManager, dark_mode: bool = True) -> None:
@@ -41,7 +40,7 @@ class ChatView(DesktopView):
             self._header = ui.row().classes("w-full shrink-0 items-center gap-2 mt-2")
             with self._header:
                 self.settings_button = ui.button("⚙️", on_click=self.settings_dialog.open).classes(BUTTON_STYLE)
-                self._session_summary_label = ui.label(self._get_session_summary() if self._config else 'session name not set')
+                self._session_summary_label = ui.label(self._get_session_summary() if self._config else 'session not set')
 
             # Chat area - expands to fill remaining space
             self.chat_column = ui.column().classes("flex-grow overflow-y-auto gap-2 w-full min-h-0 chat-scroll-container")
@@ -67,7 +66,12 @@ class ChatView(DesktopView):
         self._session: AgentRuntime | None = None
         self._queue = asyncio.Queue()
 
+        #### create queue polling to pull AgentMessages and populate the chat view
         def poll():
+            ''''
+            pull messages off the queue and concate by message type 
+            only update the ui on queue empty or message type change
+            '''
             temp_msg: AgentMessage | None = None
             try:
                 while True:
@@ -88,14 +92,21 @@ class ChatView(DesktopView):
                 self.add_message(temp_msg)
                 return False
             
-        ui.timer(0.1, poll)
+        ui.timer(0.1, poll) # yield enough delay in timer to make sure the web sockets and other event loop events can keep the app alive
 
         self.settings_dialog.open()
 
     def _get_session_summary(self):
-        return f'session: {self._config.name} api: {self._config.api} model: {self._config.model} '
+        '''
+        get a session summart string for display
+        '''
+        return f'SESSION: {self._config.name}, API: {self._config.api}, MODEL: {self._config.model} '
 
     def _reload_chat(self):
+        '''
+        clear the chat column
+        fetch and display the chat history from the current session
+        '''
         self.chat_column.clear()
         if not self._session:
             return
@@ -119,15 +130,26 @@ class ChatView(DesktopView):
             ui.timer(0, self._scroll_to_bottom, once=True)
 
     def _reset_current(self):
+        '''
+        reset the properties that track the current agent message type to control concating and ui display
+        '''
         self._current_content = ''
         self._current_behavior = ''
         self._current_markdown = None
 
     def _scroll_to_bottom(self):
+        '''
+        scroll to the bottom of the chat column
+        '''
         if self.auto_scroll:
             ui.run_javascript("document.querySelector('.chat-scroll-container').scrollTop = document.querySelector('.chat-scroll-container').scrollHeight")
 
     def _on_send(self):
+        '''
+        check the _send_handler is set
+        display the users input
+        invoke _send_handler
+        '''
         if self._send_handler:
             self._reset_current()
             user_input = self.input_box.value
@@ -144,36 +166,42 @@ class ChatView(DesktopView):
             self._send_handler(user_input, self._queue)
 
     def _on_stop(self):
+        '''
+        check and invoke the _interrupt_cb to interrupt the agent turn
+        '''
         if self._interrupt_cb:
             self._interrupt_cb()
 
     def load_config(self, config: Config):
+        '''
+        accept a config
+        create the runtime session
+        update the chat
+        connect to the session and assign the event handlers
+        '''
         self._config = config
         self._session = self._app_manager.make_runtime(self._config)
         self._session_summary_label.set_text(self._get_session_summary())
         self._reload_chat()
         self._wire_session(self._session)
 
-    def set_on_send(self, handler: callable):
-        self._send_handler = handler
-
-    def set_on_interrupt(self, handler: callable):
-        self._interrupt_cb = handler
-
     def add_message(self, message: AgentMessage) -> None:
+        '''
+        append the chat ui with the stream of incoming Agent Messages
+        '''
         if message is None:
             return
         if message.behavior == 'tool_calls':
             if not self.show_tool_calls:
                 return
             if self._current_behavior != 'tool_calls':
-                if self._accordian:
+                if self._accordian: # collapse the last expansion
                     if self.auto_collapse_accordian:
                         self._accordian.close()
                     self._accordian = None
                 self._current_behavior = 'tool_calls'
                 with self.chat_column:
-                    self._accordian = ui.expansion('tool call')
+                    self._accordian = ui.expansion('tool call') # create collapsable element for the tool calls
                     self._accordian.open()
                     with self._accordian:
                         self._current_markdown = ui.markdown('').classes('self-start bg-yellow-900 text-white p-2 rounded-lg max-w-[80%]')
@@ -183,20 +211,20 @@ class ChatView(DesktopView):
             if not self.show_thinking:
                 return
             if self._current_behavior != 'thinking':
-                if self._accordian:
+                if self._accordian: # collapse the last expansion
                     if self.auto_collapse_accordian:
                         self._accordian.close()
                     self._accordian = None
                 self._current_behavior = 'thinking'
                 with self.chat_column:
-                    self._accordian = ui.expansion('thinking')
+                    self._accordian = ui.expansion('thinking') #create a new expansion for thinking output
                     self._accordian.open()
                     with self._accordian:
                         self._current_markdown = ui.markdown('').classes('self-start bg-gray-700 break-words text-white p-2 rounded-lg max-w-[80%]')
                         self._current_content = ''
 
         if message.behavior == 'replying' and self._current_behavior != 'replying':
-            if self._accordian:
+            if self._accordian: # collapse the previous expansion
                 if self.auto_collapse_accordian:
                     self._accordian.close()
                 self._accordian = None
@@ -220,6 +248,9 @@ class ChatView(DesktopView):
         self._scroll_to_bottom()
 
     def _wire_session(self, session: AgentRuntime):
+        '''
+        connect to the session to populate the queue and set the stop and done events 
+        '''
         stop: Event = Event()
         done: Event = Event()
 
@@ -231,5 +262,5 @@ class ChatView(DesktopView):
         def on_interupt():
             stop.set()
 
-        self.set_on_interrupt(on_interupt)
-        self.set_on_send(on_send)
+        self._interrupt_cb = on_interupt
+        self._on_send = on_send

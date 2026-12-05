@@ -3,6 +3,9 @@
 from nicegui import ui
 
 class ConfirmDialog:
+    '''
+    helper dialog to confirm and action
+    '''
     def __init__(self, message: str, on_yes: callable, on_no: callable):
         self._dialog = ui.dialog().props('persistent').style('background:#2d3748;color:#f9fafb;border-radius:0.5rem')
         self._on_yes = on_yes
@@ -13,7 +16,6 @@ class ConfirmDialog:
                 with ui.row().classes("w-full shrink-0 items-center gap-2 mt-2 h-auto min-h-0"):
                     ui.button(text='yes', on_click=self._yes)
                     ui.button(text='no', on_click=self._no)
-
 
     def _yes(self):
         try:

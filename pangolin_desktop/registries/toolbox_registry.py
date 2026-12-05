@@ -5,13 +5,14 @@ from ..core.interfaces.component_registry import ComponentRegistry
 from pangolin_agent import BasicToolbox, PangolinToolbox
 
 class ToolboxRegistry(ComponentRegistry):
-    def __init__(self):
+    def __init__(self, load_pa_built_ins: bool = True):
         self._toolbox_manager_registry = {}
         def dummy():
             return None
-        self._toolbox_manager_registry['None'] = {'constructor': dummy, 'constructor_params': []}
-        self.register_manager('basic', BasicToolbox)
-        self.register_manager('pangolin', PangolinToolbox)
+        if load_pa_built_ins:
+            self._toolbox_manager_registry['None'] = {'constructor': dummy, 'constructor_params': []}
+            self.register_manager('basic', BasicToolbox)
+            self.register_manager('pangolin', PangolinToolbox)
 
     @property
     def available_managers(self):

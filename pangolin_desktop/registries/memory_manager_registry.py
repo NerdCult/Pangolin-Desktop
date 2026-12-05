@@ -5,10 +5,11 @@ from ..core.interfaces.component_registry import ComponentRegistry
 from pangolin_agent import SimpleMemoryManager, SQLiteMemoryManager
 
 class MemoryManagerRegistry(ComponentRegistry):
-    def __init__(self):
+    def __init__(self, load_pa_built_ins: bool = True):
         self._memory_manager_registry = {}
-        self.register_manager('sqlite', SQLiteMemoryManager)
-        self.register_manager('ephemeral', SimpleMemoryManager)
+        if load_pa_built_ins:
+            self.register_manager('sqlite', SQLiteMemoryManager)
+            self.register_manager('ephemeral', SimpleMemoryManager)
 
     @property
     def available_managers(self):

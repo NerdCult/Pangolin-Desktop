@@ -3,6 +3,9 @@
 from nicegui import ui
 
 class ChoicesDialog:
+    '''
+    helper dialog to let the user select an option from a series of choices
+    '''
     def __init__(self, choices: list[str], on_confirm: callable[str], on_cancel: callable, label: str = 'Make a selection:'):
         self._dialog = ui.dialog().props('persistent').style('background:#2d3748;color:#f9fafb;border-radius:0.5rem')
         self._on_confirm = on_confirm

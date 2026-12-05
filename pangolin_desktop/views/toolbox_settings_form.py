@@ -12,7 +12,8 @@ class ToolboxSettingsForm():
         self._column = ui.column().classes('w-full gap-2')
 
         with self._column:
-            def memory_changed(value):
+    #### toolbox selection ####
+            def toolbox_changed(value):
                 self._app_manager.toolbox = value.value
                 rebuild()
 
@@ -21,8 +22,9 @@ class ToolboxSettingsForm():
                 ui.notification(f'{self._config.toolbox_name} not in available toolboxes selecting {first}')
                 self._config.toolbox_name = first
 
-            ui.select(options=self._app_manager.available_toolbox_managers(), label='toolbox', value= self._config.toolbox_name, clearable=False).classes('w-full').on_value_change(memory_changed)
-         
+            ui.select(options=self._app_manager.available_toolbox_managers(), label='toolbox', value= self._config.toolbox_name, clearable=False).classes('w-full').on_value_change(toolbox_changed)
+            
+    #### dynamically create inputs for params ####
             def update_args(name, value):
                 self._app_manager.toolbox_params[name] = value
 

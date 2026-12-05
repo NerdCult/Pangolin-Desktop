@@ -12,6 +12,7 @@ class MemorySettingsForm():
         self._column = ui.column().classes('w-full gap-2')
 
         with self._column:
+    #### memory manager selection ####
             def memory_changed(value):
                 self._config.memory_manager_name = value.value
                 rebuild()
@@ -22,7 +23,8 @@ class MemorySettingsForm():
                 self._config.memory_manager_name = first
                 
             ui.select(options=self._app_manager.available_memory_managers(), label='memory manager', value= self._config.memory_manager_name, clearable=False).classes('w-full').on_value_change(memory_changed)
-         
+            
+    #### dynamically create inputs for params ####
             def update_args(name, value):
                 self._config.memory_manager_args[name] = value
 

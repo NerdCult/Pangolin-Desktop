@@ -12,7 +12,8 @@ class SkillsSettingsForm():
         self._column = ui.column().classes('w-full gap-2')
 
         with self._column:
-            def memory_changed(value):
+    #### skill manager selection
+            def skill_changed(value):
                 self._config.skill_manager_name = value.value
                 rebuild()
 
@@ -22,8 +23,9 @@ class SkillsSettingsForm():
                 self._config.skill_manager_name = first
                 
                 
-            ui.select(options=self._app_manager.available_skills_managers(), label='skill manager', value= self._config.skill_manager_name, clearable=False).classes('w-full').on_value_change(memory_changed)
-         
+            ui.select(options=self._app_manager.available_skills_managers(), label='skill manager', value= self._config.skill_manager_name, clearable=False).classes('w-full').on_value_change(skill_changed)
+            
+    #### dynamically create inputs for params ####
             def update_args(name, value):
                 self._config.skill_manager_args[name] = value
 

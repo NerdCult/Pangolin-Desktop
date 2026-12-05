@@ -34,7 +34,9 @@ def run() -> None:
     save your key to file and provide the path to the file
     '''
     # app_manager.key_registry.register_key('gemini', 'file', './gemini')
-    _ = ChatView(app_manager)
+
+    # create the view (alternatively create your own view that interacts with the AppManager Protocol)
+    _ = ChatView(app_manager=app_manager, dark_mode=True)
 
     ui.run(native=True, title="Pangolin Desktop")
 

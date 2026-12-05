@@ -1,6 +1,5 @@
 # Copyright (c) 2026 Gene B. Denney. All Rights Reserved.
 
-import json
 from nicegui import ui
 from pathlib import Path
 from ..core.interfaces.app_manager import AppManager
@@ -13,6 +12,7 @@ from .confirm_dialog import ConfirmDialog
 from .choices_dialog import ChoicesDialog
 
 class SettingsView():
+    ''' main settings view for loading, saving, and applying session configurations'''
     def __init__(self, app_manager: AppManager, load_config: callable):
         self._save_path = Path.cwd().joinpath(f'sessions')
         self._save_path.mkdir(parents=True, exist_ok=True)
@@ -23,42 +23,60 @@ class SettingsView():
 
         self.dialog = ui.dialog().props('persistent').style('background:#2d3748;color:#f9fafb;border-radius:0.5rem')
 
-
     def rebuild_form(self):
+        '''
+        clear the dialog and generate the view from the current config
+        '''
         self.dialog.clear()
         with self.dialog:
             self._build_agent_config_tab()
 
             with ui.row().classes('justify-end w-full mt-4'):
                     ui.button('Load', on_click=self.present_config_files).props('flat') 
-                    ui.button('Save', on_click=self.save_current_config).props('flat') 
+                    ui.button('Save', on_click=self.save_button_handler).props('flat') 
                     ui.button('Apply', on_click=self.apply).props('flat') 
                     ui.button('Close', on_click=self.dialog.close).props('flat') 
 
         self._config_tabs.set_value(self._config_tabs_selection)
         self._config_tabs.on_value_change(self._set_config_tabs_selection)
 
+    def _set_config_tabs_selection(self, value):
+        '''
+        track the current tab so it stays when redrawing the dialog
+        '''
+        self._config_tabs_selection = value.value
+
     def open(self):
+        '''
+        load the last_used/current config
+        build the dialog and open it
+        '''
         self.read_config(None)
         self.rebuild_form()
         self.dialog.open()
 
     def close(self):
+        '''
+        close the dialog
+        '''
         self.dialog.close()
 
     def apply(self):
+        '''
+        use the chat view callback to tell the chat view to create a session from the currently viewed config and connect to it.
+        save the currently viewed config as last_used and close the config
+        '''
         try:
-            self.save_config('last_used')
-            self._app_manager.config = self._config
             self._load_config(self._config)
+            self.save_config('last_used')
             self.dialog.close()
         except Exception as e:
             ui.notification(e, color='red')
 
-    def _set_config_tabs_selection(self, value):
-        self._config_tabs_selection = value.value
-
     def _build_agent_config_tab(self):
+        '''
+        build the dialog tabs
+        '''
         self._config_tabs = ui.tabs()
         with self._config_tabs:
             ui.tab(label='API', name='api')
@@ -79,13 +97,20 @@ class SettingsView():
 
 
     def save_config(self, name: str = ''):
-        if name == '':
-            name = self._config.name
-        with open(self._save_path.joinpath(f'{name}.json'), mode='w') as config_file:
+        '''
+        save the currently viewed config
+        name: used for the visible name of the config or if '' use the config name
+        '''
+        config_name = name if name != '' else self._config.name
+        with open(self._save_path.joinpath(f'{config_name}.json'), mode='w') as config_file:
             config_file.write(self._config.to_json())
-        ui.notification(f'{self._config.name} saved successfully')
+        ui.notification(f'{self._config.name} saved successfully {f'as {name}' if name != self._config.name and name != '' else ''}')
 
-    def save_current_config(self):
+    def save_button_handler(self):
+        '''
+        handle the save button click event
+        check if the file already exists and confirm overwrite
+        '''
         if Path(self._save_path).joinpath(f'{self._config.name}.json').exists():
             def on_yes():
                 self.save_config()
@@ -97,6 +122,9 @@ class SettingsView():
             self.save_config(self._config.name)
 
     def present_config_files(self):
+        '''
+        open dialog to let the user select one to load one of the saved configs
+        '''
         configs = [f.stem for f in Path(self._save_path).iterdir() if f.is_file()]
         def on_confirm(choice: str):
             self.read_config(Path(self._save_path).joinpath(f'{choice}.json'))
@@ -106,7 +134,9 @@ class SettingsView():
         choicesDialog.open()
 
     def read_config(self, path):
-
+        '''
+        read the config file at path
+        '''
         if not path:
             path = Path(self._save_path).joinpath('last_used.json')
         if path.exists():

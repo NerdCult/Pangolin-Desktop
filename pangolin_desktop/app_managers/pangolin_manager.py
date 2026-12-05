@@ -27,15 +27,29 @@ class PangolinManager(AppManager):
         self.toolbox_registry = toolbox_registry
         self.key_registry = key_registry
 
+    #### api/models ####
+
     def available_apis(self):
         if self.runtime_registry is None:
             return []
         return self.runtime_registry.available_apis
-
-    def runtime_factory_args(self, api_name):
-        try:
-            return self.runtime_registry.get_factory_args(api_name)
-        except KeyError:
+    
+    def _try_get_models(self, api_name, url='', key=''):
+        args = []
+        for name, _ in self.runtime_registry.get_provider_args(api_name):
+            if name == 'url' or name == 'base_url':
+                if url == '':
+                    return
+                args.append(url)
+            if name == 'key' or name == 'api_key':
+                if key == '':
+                    return
+                args.append(self.key_registry.get_key(key))
+                
+        p =  self.runtime_registry.get_provider(api_name, *args)
+        if p:
+            return p.list_models()
+        else:
             return []
 
     def available_models(self, api_name, url='', key=''):
@@ -66,28 +80,41 @@ class PangolinManager(AppManager):
     def toolbox_init_args(self, toolbox_name):
         return self.toolbox_registry.get_manager_constructor_params(toolbox_name)
     
-    def _try_get_models(self, api_name, url='', key=''):
-        args = []
-        for name, _ in self.runtime_registry.get_provider_args(api_name):
-            if name == 'url' or name == 'base_url':
-                if url == '':
-                    return
-                args.append(url)
-            if name == 'key' or name == 'api_key':
-                if key == '':
-                    return
-                args.append(self.key_registry.get_key(key))
-                
-        p =  self.runtime_registry.get_provider(api_name, *args)
-        if p:
-            return p.list_models()
-        else:
-            return []
-
     #### keys ####
     def available_keys(self):
         return self.key_registry.available_keys
-        
+
+    #### make runtime ####
+
+    def runtime_factory_args(self, api_name):
+        try:
+            return self.runtime_registry.get_factory_args(api_name)
+        except KeyError:
+            return []
+
+    def _convert_param_type(self, name, default, ann, params):
+        if name in params.keys():
+            type_str = str(ann)
+            param_value = params[name]
+            try:
+                if param_value == '' and 'None' in type_str:
+                    return None
+                if 'uuid' in type_str:
+                    return UUID(param_value)
+                if 'int' in type_str:
+                    return int(param_value)
+                if 'float' in type_str:
+                    return float(param_value)
+                if 'bool' in type_str:
+                    return bool(param_value)
+                if param_value == '':
+                    raise PangolinValueError(f'parameter {name} is a required value')
+                return param_value
+            except Exception as e:
+                raise PangolinValueError(f'parameter {name} could not be correctly parsed as the type {type_str}')
+        else:
+            return default
+
     def make_runtime(self, config: Config):
         args = []
         for name, default in self.runtime_registry.get_factory_args(config.api):
@@ -154,26 +181,3 @@ class PangolinManager(AppManager):
                     raise PangolinValueError('api_kwargs must be a python dict {"param", value}')
 
         return self.runtime_registry.make_runtime(config.api, *args, **api_kwargs)
-
-    def _convert_param_type(self, name, default, ann, params):
-        if name in params.keys():
-            type_str = str(ann)
-            param_value = params[name]
-            try:
-                if param_value == '' and 'None' in type_str:
-                    return None
-                if 'uuid' in type_str:
-                    return UUID(param_value)
-                if 'int' in type_str:
-                    return int(param_value)
-                if 'float' in type_str:
-                    return float(param_value)
-                if 'bool' in type_str:
-                    return bool(param_value)
-                if param_value == '':
-                    raise PangolinValueError(f'parameter {name} is a required value')
-                return param_value
-            except Exception as e:
-                raise PangolinValueError(f'parameter {name} could not be correctly parsed as the type {type_str}')
-        else:
-            return default
