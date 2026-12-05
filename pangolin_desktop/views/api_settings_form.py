@@ -46,10 +46,12 @@ class ApiSettingsForm():
                 ui.input(label='url', value=self._config.url).classes('w-full').on('keydown.enter', lambda e: url_changed(e)).on('blur',  lambda e: url_changed(e))
 
             def key_changed(value):
-                 self._config.key =  value.sender.value
+                 self._config.key =  value.value
                  rebuild()
+            
+            ui.select(options=self._app_manager.available_keys(), label='key', value= self._config.key, clearable=False).classes('w-full').on_value_change(key_changed)
 
-            ui.input(label='key', value=self._config.key).classes('w-full').on('keydown.enter', lambda e: key_changed(e)).on('blur', lambda e: key_changed(e))
+            #ui.input(label='key', value=self._config.key).classes('w-full').on('keydown.enter', lambda e: key_changed(e)).on('blur', lambda e: key_changed(e))
 
             def model_changed(value):
                  self._config.model = value.value

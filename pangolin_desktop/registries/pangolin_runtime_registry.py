@@ -2,9 +2,9 @@
 
 import inspect
 from pangolin_agent.core.interfaces import AgentRuntime
-from ..core.interfaces.agent_controller import AgentController
+from ..core.interfaces.runtime_registry import RuntimeRegistry
 
-class PangolinAgentController(AgentController):
+class PangolinRuntimeRegistry(RuntimeRegistry):
 
     def __init__(self):
         self.api_providers_registry = {}

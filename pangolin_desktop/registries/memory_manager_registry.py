@@ -1,10 +1,10 @@
 # Copyright (c) 2026 Gene B. Denney. All Rights Reserved.
 
 import inspect
-from ..core.interfaces.component_controller import ComponentController
+from ..core.interfaces.component_registry import ComponentRegistry
 from pangolin_agent import SimpleMemoryManager, SQLiteMemoryManager
 
-class MemoryManagerController(ComponentController):
+class MemoryManagerRegistry(ComponentRegistry):
     def __init__(self):
         self._memory_manager_registry = {}
         self.register_manager('sqlite', SQLiteMemoryManager)

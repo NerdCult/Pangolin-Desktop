@@ -1,5 +1,42 @@
 # Copyright (c) 2026 Gene B. Denney. All Rights Reserved.
 
+import os
+from nicegui import ui
+from pangolin_desktop.views.chat_view import ChatView
+from pangolin_desktop.app_managers.pangolin_manager import PangolinManager
+
+def run() -> None:
+    app_manager = PangolinManager()
+    '''
+    register your own implemenations of Pangolin Agent components.
+    '''
+    # app_manager.runtime_registry.register_provider('my api', MyProviderClass, MyRuntimefactory)
+    # app_manager.memory_registry.register_manager('my memory manager', MyMemoryManager)
+    # app_manager.skills_registry.register_manager('my skill manager', MySkillManager)
+    # app_manager.toolbox_registry.register_manager('my toolbox', MyToolbox)
+
+    '''
+    3 options are available in the built in Key Registry (string, env var, file)
+    the default key registry automatically registers 'no key', 'string', 'no_key' for local endpoints that don't require a real key but need a placeholder
+    '''
+    '''
+    provide a key directly in your start up script as a plain string value
+    '''
+    # app_manager.key_registry.register_key('openai', 'string', 'my key')
+    '''
+    set your env var key in python
+    os.environ['ANTHROPIC'] = 'my anthropic key' 
+    or
+    use a command line instruction
+    '''
+    # app_manager.key_registry.register_key('anthropic', 'env_var', 'ANTHROPIC')
+    '''
+    save your key to file and provide the path to the file
+    '''
+    # app_manager.key_registry.register_key('gemini', 'file', 'my key file')
+    _ = ChatView(app_manager)
+
+    ui.run(native=True, title="Pangolin Desktop")
+
 if __name__ in {"__main__", "__mp_main__"}:
-    import pangolin_desktop.main
-    pangolin_desktop.main.run()
+    run()

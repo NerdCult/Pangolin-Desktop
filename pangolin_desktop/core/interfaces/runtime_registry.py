@@ -3,7 +3,7 @@
 from pangolin_agent.core.interfaces import Provider, AgentRuntime
 from typing import Protocol
 
-class AgentController(Protocol):
+class RuntimeRegistry(Protocol):
     def register_provider(self, api_name, provider_class: Provider, factory: callable):...
 
     @property

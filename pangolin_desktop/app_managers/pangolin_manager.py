@@ -1,10 +1,11 @@
 # Copyright (c) 2026 Gene B. Denney. All Rights Reserved.
 
 from ..core.interfaces.app_manager import AppManager
-from ..core.interfaces.agent_controller import AgentController
-from ..core.interfaces.component_controller import ComponentController
+from ..core.interfaces.runtime_registry import RuntimeRegistry
+from ..core.interfaces.component_registry import ComponentRegistry
+from ..core.interfaces.key_registry import KeyRegistry
 from ..core.types.config import Config
-from ..controllers import PangolinAgentController, MemoryManagerController, SkillManagerController, ToolboxController
+from ..registries import PangolinRuntimeRegistry, MemoryManagerRegistry, SkillManagerRegistry, ToolboxRegistry, PangolinKeyRegistry
 from pangolin_agent.core.exceptions import PangolinValueError, PangolinTypeError
 from pangolin_agent.core.interfaces import MemoryManager, SkillManager
 import ast
@@ -13,25 +14,27 @@ from uuid import UUID
 class PangolinManager(AppManager):
     def __init__(
             self, 
-            agent_controller: AgentController = PangolinAgentController(), 
-            memory_controller: ComponentController = MemoryManagerController(), 
-            skills_controller: ComponentController = SkillManagerController(), 
-            toolbox_controller: ComponentController = ToolboxController()
+            runtime_registry: RuntimeRegistry = PangolinRuntimeRegistry(), 
+            memory_registry: ComponentRegistry = MemoryManagerRegistry(), 
+            skills_registry: ComponentRegistry = SkillManagerRegistry(), 
+            toolbox_registry: ComponentRegistry = ToolboxRegistry(),
+            key_registry: KeyRegistry = PangolinKeyRegistry()
             ):
         self.view = None
-        self._controller = agent_controller
-        self._memory_controller = memory_controller
-        self._skills_controller = skills_controller
-        self._toolbox_controller = toolbox_controller
+        self.runtime_registry = runtime_registry
+        self.memory_registry = memory_registry
+        self.skills_registry = skills_registry
+        self.toolbox_registry = toolbox_registry
+        self.key_registry = key_registry
 
     def available_apis(self):
-        if self._controller is None:
+        if self.runtime_registry is None:
             return []
-        return self._controller.available_apis
+        return self.runtime_registry.available_apis
 
     def runtime_factory_args(self, api_name):
         try:
-            return self._controller.get_factory_args(api_name)
+            return self.runtime_registry.get_factory_args(api_name)
         except KeyError:
             return []
 
@@ -42,30 +45,30 @@ class PangolinManager(AppManager):
 #### MEMORY ####
 
     def available_memory_managers(self):
-        return self._memory_controller.available_managers
+        return self.memory_registry.available_managers
 
     def memory_init_args(self, memory_manager_name):
-        return self._memory_controller.get_manager_constructor_params(memory_manager_name)
+        return self.memory_registry.get_manager_constructor_params(memory_manager_name)
 
     #### SKILLS ####
 
     def available_skills_managers(self):
-        return self._skills_controller.available_managers
+        return self.skills_registry.available_managers
 
     def skills_init_args(self, skill_manager_name):
-        return self._skills_controller.get_manager_constructor_params(skill_manager_name)
+        return self.skills_registry.get_manager_constructor_params(skill_manager_name)
 
     #### TOOLBOX ####
 
     def available_toolbox_managers(self):
-        return self._toolbox_controller.available_managers
+        return self.toolbox_registry.available_managers
 
     def toolbox_init_args(self, toolbox_name):
-        return self._toolbox_controller.get_manager_constructor_params(toolbox_name)
+        return self.toolbox_registry.get_manager_constructor_params(toolbox_name)
     
     def _try_get_models(self, api_name, url='', key=''):
         args = []
-        for name, _ in self._controller.get_provider_args(api_name):
+        for name, _ in self.runtime_registry.get_provider_args(api_name):
             if name == 'url' or name == 'base_url':
                 if url == '':
                     return
@@ -73,23 +76,27 @@ class PangolinManager(AppManager):
             if name == 'key' or name == 'api_key':
                 if key == '':
                     return
-                args.append(key)
+                args.append(self.key_registry.get_key(key))
                 
-        p =  self._controller.get_provider(api_name, *args)
+        p =  self.runtime_registry.get_provider(api_name, *args)
         if p:
             return p.list_models()
         else:
             return []
+
+    #### keys ####
+    def available_keys(self):
+        return self.key_registry.available_keys
         
     def make_runtime(self, config: Config):
         args = []
-        for name, default in self._controller.get_factory_args(config.api):
+        for name, default in self.runtime_registry.get_factory_args(config.api):
             if name == 'url' or name == 'base_url':
                 args.append(config.url)
             if name == 'model' or name == 'model_name':
                 args.append(config.model)
             if name == 'key' or name == 'api_key':
-                args.append(config.key)
+                args.append(self.key_registry.get_key(config.key))
             if name == 'system_prompt':
                 args.append(config.system_prompt)
 
@@ -99,7 +106,7 @@ class PangolinManager(AppManager):
                     if name == 'self':
                         continue
                     mem_args.append(self._convert_param_type(name, default, ann, config.memory_manager_args))
-                memory = self._memory_controller.get_manager(config.memory_manager_name, *mem_args)
+                memory = self.memory_registry.get_manager(config.memory_manager_name, *mem_args)
                 if not isinstance(memory, MemoryManager):
                     raise PangolinTypeError('memory manager does not implement pangolin_agent.core.interfaces.MemoryManager')
                 args.append(memory)
@@ -113,7 +120,7 @@ class PangolinManager(AppManager):
                     if name == 'self':
                         continue
                     skills_args.append(self._convert_param_type(name, default, ann, config.skill_manager_args))
-                skills = self._skills_controller.get_manager(config.skill_manager_name, *skills_args)
+                skills = self.skills_registry.get_manager(config.skill_manager_name, *skills_args)
                 if not isinstance(skills, SkillManager):
                     raise PangolinTypeError('skill manager does not implement pangoin_agent.core.interfaces.SkillManager')
                 args.append(skills)
@@ -127,7 +134,7 @@ class PangolinManager(AppManager):
                     if name == 'self':
                         continue
                     tbox_args.append(self._convert_param_type(name, default, ann, config.toolbox_args))
-                args.append(self._toolbox_controller.get_manager(config.toolbox_name, *tbox_args))
+                args.append(self.toolbox_registry.get_manager(config.toolbox_name, *tbox_args))
 
             if name == 'guardrail':
                 args.append(None)
@@ -146,7 +153,7 @@ class PangolinManager(AppManager):
                 if not isinstance(api_kwargs, dict):
                     raise PangolinValueError('api_kwargs must be a python dict {"param", value}')
 
-        return self._controller.make_runtime(config.api, *args, **api_kwargs)
+        return self.runtime_registry.make_runtime(config.api, *args, **api_kwargs)
 
     def _convert_param_type(self, name, default, ann, params):
         if name in params.keys():

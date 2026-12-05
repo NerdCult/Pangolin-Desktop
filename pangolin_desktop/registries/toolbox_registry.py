@@ -1,10 +1,10 @@
 # Copyright (c) 2026 Gene B. Denney. All Rights Reserved.
 
 import inspect
-from ..core.interfaces.component_controller import ComponentController
+from ..core.interfaces.component_registry import ComponentRegistry
 from pangolin_agent import BasicToolbox, PangolinToolbox
 
-class ToolboxController(ComponentController):
+class ToolboxRegistry(ComponentRegistry):
     def __init__(self):
         self._toolbox_manager_registry = {}
         def dummy():

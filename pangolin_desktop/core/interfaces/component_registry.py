@@ -2,7 +2,7 @@
 
 from typing import Protocol, Any
 
-class ComponentController(Protocol):    
+class ComponentRegistry(Protocol):    
     def register_manager(self, name, manager: Any):...
 
     @property

@@ -1,10 +1,10 @@
 # Copyright (c) 2026 Gene B. Denney. All Rights Reserved.
 
 import inspect
-from ..core.interfaces.component_controller import ComponentController
+from ..core.interfaces.component_registry import ComponentRegistry
 from pangolin_agent import SimpleSkillManager, AdvancedSkillManager, RAGSkillManager
 
-class SkillManagerController(ComponentController):
+class SkillManagerRegistry(ComponentRegistry):
     def __init__(self):
         self._skills_manager_registry = {}
         def dummy():
