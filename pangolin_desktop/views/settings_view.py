@@ -10,6 +10,7 @@ from .memory_settings_form import MemorySettingsForm
 from .skills_settings_form import SkillsSettingsForm
 from .toolbox_settings_form import ToolboxSettingsForm
 from .confirm_dialog import ConfirmDialog
+from .choices_dialog import ChoicesDialog
 
 class SettingsView():
     def __init__(self, app_manager: AppManager, load_config: callable):
@@ -95,7 +96,13 @@ class SettingsView():
             self.save_config(self._config.name)
 
     def present_config_files(self):
-        pass
+        configs = [f.stem for f in Path(self._save_path).iterdir() if f.is_file()]
+        def on_confirm(choice: str):
+            self.read_config(Path(self._save_path).joinpath(f'{choice}.json'))
+        def on_cancel():
+            pass
+        choicesDialog = ChoicesDialog(configs, on_confirm=on_confirm, on_cancel=on_cancel)
+        choicesDialog.open()
 
     def read_config(self, path):
 
@@ -124,3 +131,4 @@ class SettingsView():
                 guardrail_name='',
                 guardrail_args={}
             )
+        self.rebuild_form()

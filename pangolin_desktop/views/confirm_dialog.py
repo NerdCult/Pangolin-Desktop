@@ -20,14 +20,14 @@ class ConfirmDialog:
             self._on_yes()
             self._dialog.close()
         except Exception as e:
-            ui.notification(e)
+            ui.notification(e, color='red')
 
     def _no(self):
         try:
             self._on_no()
             self._dialog.close()
         except Exception as e:
-            ui.notification(e)
+            ui.notification(e, color='red')
 
     def open(self):
         self._dialog.open()
