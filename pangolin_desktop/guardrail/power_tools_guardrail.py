@@ -21,25 +21,25 @@ class PowertoolGuardrail(DesktopGuardrail):
             return GuardrailEventResponse(event_type='approve')
         
         power_tools = None
-        allowed = True
         if event.chat_record.tool_calls and len(event.chat_record.tool_calls) > 0:
             power_tools = [tc for tc in event.chat_record.tool_calls if tc.name in POWER_TOOLS]
 
             if len(power_tools) > 0:
                 done = Event()
+                allowed = Event()
 
                 def on_yes():
+                    allowed.set()
                     done.set()
 
                 def on_no():
-                    allowed = False
                     done.set()
-                print('calling _event_handler')
+
                 self._event_handler(event, on_yes, on_no)
 
                 while not done.is_set():
                     await asyncio.sleep(0.5)
 
-                return GuardrailEventResponse(event_type='modify', chat_record=event.chat_record, rejected_tool_call_ids=[tc.id for tc in power_tools], reason='user denied tool call')
+                return GuardrailEventResponse(event_type='approve' if allowed.is_set() else 'modify', chat_record=event.chat_record, rejected_tool_call_ids=None if allowed.is_set() else [tc.id for tc in power_tools], reason=None if allowed.is_set() else 'user denied tool call from the pangolin desktop app')
 
         return GuardrailEventResponse(event_type='approve', chat_record=event.chat_record)

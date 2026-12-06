@@ -186,7 +186,6 @@ class ChatView:
         self._session = self._app_manager.make_runtime(self._config)
         self._session_summary_label.set_text(self._get_session_summary())
         if isinstance(self._session.guardrail, DesktopGuardrail):
-            print ('setting handler')
             self._session.guardrail.set_event_handler(self._guardrail_handler)
         self._reload_chat()
         self._wire_session()
