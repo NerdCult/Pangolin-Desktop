@@ -12,7 +12,7 @@ class ConfirmDialog:
         self._on_no = on_no
         with self._dialog:
             with ui.column():
-                ui.label(message)
+                ui.markdown(message).classes('self-start text-white p-2 rounded-lg ')
                 with ui.row().classes("w-full shrink-0 items-center gap-2 mt-2 h-auto min-h-0"):
                     ui.button(text='yes', on_click=self._yes)
                     ui.button(text='no', on_click=self._no)
