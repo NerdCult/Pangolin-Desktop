@@ -7,7 +7,8 @@ from ..core.interfaces.key_registry import KeyRegistry
 from ..core.types.config import Config
 from ..registries import PangolinRuntimeRegistry, MemoryManagerRegistry, SkillManagerRegistry, ToolboxRegistry, PangolinKeyRegistry, GuardrailRegistry
 from pangolin_agent.core.exceptions import PangolinValueError, PangolinTypeError
-from pangolin_agent.core.interfaces import MemoryManager, SkillManager
+from pangolin_agent.core.interfaces import MemoryManager, SkillManager, Toolbox, RAGComponent
+from pangolin_agent import RAGRouter
 import ast
 from uuid import UUID
 
@@ -173,7 +174,10 @@ class PangolinManager(AppManager):
                     if name == 'self':
                         continue
                     tbox_args.append(self._convert_param_type(name, default, ann, config.toolbox_args))
-                args.append(self.toolbox_registry.get_manager(config.toolbox_name, *tbox_args))
+                tools = self.toolbox_registry.get_manager(config.toolbox_name, *tbox_args)
+                if not isinstance(tools, Toolbox):
+                    raise PangolinTypeError('toolbox does not implement pangoin_agent.core.interfaces.Toolbox')
+                args.append(tools)
 
             if name == 'guardrail':
                 if config.guardrail_name == 'None':
@@ -187,7 +191,10 @@ class PangolinManager(AppManager):
                 args.append(self.guardrail_registry.get_manager(config.guardrail_name, *gr_args))
 
             if name == 'rag_connection' or name == 'rag_component':
-                args.append(None)
+                rag = RAGRouter(
+                    skill_manager= skills if skills and isinstance(skills, RAGComponent) else None,
+                    toolbox=tools if tools and isinstance(tools, RAGComponent) else None)
+                args.append(rag)
             if name == 'max_tokens':
                 args.append(int(config.max_tokens))
             if name == 'max_rounds':
