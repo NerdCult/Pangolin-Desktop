@@ -5,10 +5,13 @@ from nicegui import ui
 import asyncio
 from threading import Event
 from ..core.interfaces.app_manager import AppManager
+from ..core.interfaces.desktop_guardrail import DesktopGuardrail
 from ..core.types.config import Config
 from pangolin_agent.messages import AgentMessage, ChatRecord
 from pangolin_agent.core.interfaces import AgentRuntime
+from pangolin_agent.core.types import GuardrailEvent
 from .settings_view import SettingsView
+from .confirm_dialog import ConfirmDialog
 
 
 BUTTON_STYLE = 'whitespace-nowrap'
@@ -33,7 +36,6 @@ class ChatView:
             });
             </script>
             ''')
-
         self.settings_dialog = SettingsView(app_manager, self.load_config)
         self._config: Config | None = None
         with ui.column().classes("w-full h-[95vh] min-h-0 text-white"):
@@ -88,12 +90,12 @@ class ChatView:
                         self.add_message(temp_msg)
                         temp_msg = msg
 
-            except asyncio.QueueEmpty:                
+            except asyncio.QueueEmpty:           
                 self.add_message(temp_msg)
                 return False
             
         ui.timer(0.1, poll) # yield enough delay in timer to make sure the web sockets and other event loop events can keep the app alive
-
+        
         self.settings_dialog.open()
 
     def _get_session_summary(self):
@@ -163,7 +165,7 @@ class ChatView:
                 ui.markdown(user_input).classes('self-end bg-emerald-900 break-words text-white p-2 rounded-lg max-w-[80%]').style('user-select: text')
                 self._scroll_to_bottom()
             
-            self._send_handler(user_input, self._queue)
+            self._send_handler(user_input)
 
     def _on_stop(self):
         '''
@@ -178,12 +180,16 @@ class ChatView:
         create the runtime session
         update the chat
         connect to the session and assign the event handlers
-        '''
+        '''        
+        self._main_loop = asyncio.get_running_loop()
         self._config = config
         self._session = self._app_manager.make_runtime(self._config)
         self._session_summary_label.set_text(self._get_session_summary())
+        if isinstance(self._session.guardrail, DesktopGuardrail):
+            print ('setting handler')
+            self._session.guardrail.set_event_handler(self._guardrail_handler)
         self._reload_chat()
-        self._wire_session(self._session)
+        self._wire_session()
 
     def add_message(self, message: AgentMessage) -> None:
         '''
@@ -253,17 +259,27 @@ class ChatView:
     def _set_on_stop(self, handler):
         self._interrupt_cb = handler
 
-    def _wire_session(self, session: AgentRuntime):
+    def _show_gr_dialog(self, event: GuardrailEvent, on_yes: callable, on_no: callable):
+        with self.chat_column:
+            cd = ConfirmDialog(f'Allow assistant message:\n\n{str(event)}', on_yes=on_yes, on_no=on_no)
+            cd.open()
+
+    def _guardrail_handler(self, event: GuardrailEvent, on_yes: callable, on_no: callable):
+        def show():
+            self._show_gr_dialog(event, on_yes, on_no)
+        self._main_loop.call_soon_threadsafe(show)
+
+    def _wire_session(self):
         '''
         connect to the session to populate the queue and set the stop and done events 
         '''
         stop: Event = Event()
         done: Event = Event()
 
-        def on_send(record: ChatRecord, queue: asyncio.Queue):
+        def on_send(record: ChatRecord):
              stop.clear()
              done.clear()
-             _ = asyncio.create_task(session.handle_user_message_to_queue(record, queue, stop, done))
+             _ = asyncio.create_task(self._session.handle_user_message_to_queue(record, self._queue, stop, done))
 
         def on_interupt():
             stop.set()

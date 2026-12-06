@@ -174,7 +174,16 @@ class PangolinManager(AppManager):
                 args.append(self.toolbox_registry.get_manager(config.toolbox_name, *tbox_args))
 
             if name == 'guardrail':
-                args.append(None)
+                if config.guardrail_name == 'None':
+                    args.append(None)
+                    continue
+                gr_args = []
+                for name, default, ann in self.guardrail_init_args(config.toolbox_name):
+                    if name == 'self':
+                        continue
+                    gr_args.append(self._convert_param_type(name, default, ann, config.guardrail_args))
+                args.append(self.guardrail_registry.get_manager(config.guardrail_name, *gr_args))
+
             if name == 'rag_connection' or name == 'rag_component':
                 args.append(None)
             if name == 'max_tokens':
