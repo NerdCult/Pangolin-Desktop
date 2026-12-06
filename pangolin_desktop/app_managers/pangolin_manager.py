@@ -130,6 +130,8 @@ class PangolinManager(AppManager):
 
     def make_runtime(self, config: Config):
         args = []
+        skills = None
+        tools = None
         for name, default in self.runtime_registry.get_factory_args(config.api):
             if name == 'url' or name == 'base_url':
                 args.append(config.url)
