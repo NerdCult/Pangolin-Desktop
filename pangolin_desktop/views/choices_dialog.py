@@ -15,14 +15,16 @@ class ChoicesDialog:
         self._choices = choices
         self._chosen = self._choices[0]
         self._label_text = label
+        with self._dialog:
+            self._column = ui.column()
 
     def _build_dialog(self):
-        self._dialog.clear()
+        self._column.clear()
         def choice_changed(value):
             self._chosen = value.value
 
         with self._dialog:
-            with ui.column():
+            with self._column:
                 ui.label(self._label_text)
                 self._selector = ui.select(options=self._choices, value=self._chosen, clearable=False).classes('w-full').on_value_change(choice_changed)
                 with ui.row().classes("w-full shrink-0 items-center gap-2 mt-2 h-auto min-h-0"):
@@ -50,8 +52,11 @@ class ChoicesDialog:
     def _delete(self):
         def on_yes():
             self._on_delete(self._chosen)
-            self._choices = [c for c in self._choices if c != self._chosen]
-            self._chosen = self._choices[0]
+            new_set = [c for c in self._choices if c != self._chosen]
+            new_choice = new_set[0]
+            self._selector.set_options(new_set, value=new_choice)
+            self._choices = new_set
+            self._chosen = new_choice
             self._build_dialog()
         def on_no():
             pass

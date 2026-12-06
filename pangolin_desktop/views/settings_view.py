@@ -125,9 +125,9 @@ class SettingsView():
 
     def present_config_files(self):
         '''
-        open dialog to let the user select one to load one of the saved configs
+        open dialog to let the user select a config to load one of the saved configs
         '''
-        configs = [f.stem for f in Path(self._save_path).iterdir() if f.is_file()]
+        configs = [f.stem for f in Path(self._save_path).iterdir() if f.is_file() and f.stem != 'last_used']
         def on_confirm(choice: str):
             self.read_config(Path(self._save_path).joinpath(f'{choice}.json'))
         def on_cancel():

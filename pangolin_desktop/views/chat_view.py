@@ -258,20 +258,21 @@ class ChatView:
     def _set_on_stop(self, handler):
         self._interrupt_cb = handler
 
-    def _show_gr_dialog(self, event: GuardrailEvent, on_yes: callable, on_no: callable):
+    def _show_gr_dialog(self, event_message: str, on_yes: callable, on_no: callable):
         with self.chat_column:
-            cd = ConfirmDialog(f'Allow assistant message:\n\n{str(event)}', on_yes=on_yes, on_no=on_no)
+            cd = ConfirmDialog(event_message, on_yes=on_yes, on_no=on_no)
             cd.open()
 
-    def _guardrail_handler(self, event: GuardrailEvent, on_yes: callable, on_no: callable):
+    def _guardrail_handler(self, event_message: str, on_yes: callable, on_no: callable):
         def show():
-            self._show_gr_dialog(event, on_yes, on_no)
+            self._show_gr_dialog(event_message, on_yes, on_no)
         self._main_loop.call_soon_threadsafe(show)
 
     def _wire_session(self):
         '''
         connect to the session to populate the queue and set the stop and done events 
         '''
+        self._on_stop()
         stop: Event = Event()
         done: Event = Event()
 

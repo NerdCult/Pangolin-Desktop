@@ -109,6 +109,8 @@ class PangolinManager(AppManager):
             try:
                 if param_value == '' and 'None' in type_str:
                     return None
+                if 'list' in type_str:
+                    return param_value.split(',')
                 if 'uuid' in type_str:
                     return UUID(param_value)
                 if 'int' in type_str:
@@ -178,7 +180,7 @@ class PangolinManager(AppManager):
                     args.append(None)
                     continue
                 gr_args = []
-                for name, default, ann in self.guardrail_init_args(config.toolbox_name):
+                for name, default, ann in self.guardrail_init_args(config.guardrail_name):
                     if name == 'self':
                         continue
                     gr_args.append(self._convert_param_type(name, default, ann, config.guardrail_args))

@@ -2,7 +2,8 @@
 
 import inspect
 from ..core.interfaces.component_registry import ComponentRegistry
-from ..guardrail.power_tools_guardrail import PowertoolGuardrail
+from ..guardrail.confirm_tool_guardrail import ConfirmToolGuardrail
+from pangolin_agent.guardrails import DefaultGuardrail
 
 class GuardrailRegistry(ComponentRegistry):
     def __init__(self, load_pa_built_ins: bool = True):
@@ -11,7 +12,9 @@ class GuardrailRegistry(ComponentRegistry):
             return None
         
         self._guardrail_registry['None'] = {'constructor': dummy, 'constructor_params': []}
-        self.register_manager('confirm power tools',  PowertoolGuardrail)
+        if load_pa_built_ins:
+            self.register_manager('confirm tools',  ConfirmToolGuardrail)
+            self.register_manager('auto reject tools', DefaultGuardrail)
 
     @property
     def available_managers(self):
