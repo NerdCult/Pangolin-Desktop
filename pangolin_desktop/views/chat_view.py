@@ -4,28 +4,32 @@ from typing import Any
 from nicegui import ui
 import asyncio
 from threading import Event
+from pathlib import Path
 from ..core.interfaces.app_manager import AppManager
 from ..core.interfaces.desktop_guardrail import DesktopGuardrail
 from ..core.types.config import Config
 from pangolin_agent.messages import AgentMessage, ChatRecord
 from pangolin_agent.core.interfaces import AgentRuntime
-from pangolin_agent.core.types import GuardrailEvent
+from pangolin_agent.core.exceptions import PangolinError
 from .settings_view import SettingsView
 from .confirm_dialog import ConfirmDialog
-
-
-BUTTON_STYLE = 'whitespace-nowrap'
 
 class ChatView:
     """Minimal stub implementation of DesktopView."""
 
-    def __init__(self, app_manager: AppManager, dark_mode: bool = True) -> None:
+    def __init__(
+            self, 
+            app_manager: AppManager, 
+            style_file: Path = Path(__file__).parent.joinpath('style.css'), 
+            dark_mode: bool = True) -> None:
+        if not style_file.exists:
+            raise PangolinError('style sheet file not found')
+
+        with open(style_file) as f:
+            style = f.read()
         ui.dark_mode(dark_mode)
         ui.add_body_html('''
-            <style>
-            pre code {
-                white-space: pre-wrap !important;
-            }
+            <style> \n''' + style + '''\n                         
             </style>
             <script>
             document.addEventListener('keydown', (e) => {
@@ -38,21 +42,21 @@ class ChatView:
             ''')
         self.settings_dialog = SettingsView(app_manager, self.load_config)
         self._config: Config | None = None
-        with ui.column().classes("w-full h-[95vh] min-h-0 text-white"):
-            self._header = ui.row().classes("w-full shrink-0 items-center gap-2 mt-2")
+        with ui.column().classes('chat-main-column'):
+            self._header = ui.row().classes('chat-header-row')
             with self._header:
-                self.settings_button = ui.button("⚙️", on_click=self.settings_dialog.open).classes(BUTTON_STYLE)
+                self.settings_button = ui.button("⚙️", on_click=self.settings_dialog.open).classes('pd-button')
                 self._session_summary_label = ui.label(self._get_session_summary() if self._config else 'session not set')
 
             # Chat area - expands to fill remaining space
-            self.chat_column = ui.column().classes("flex-grow overflow-y-auto gap-2 w-full min-h-0 chat-scroll-container")
+            self.chat_column = ui.column().classes("chat-column chat-scroll-container")
 
             # Input row - stays at bottom, doesn't shrink
-            with ui.row().classes("w-full shrink-0 items-center gap-2 mt-2 h-auto min-h-0"):
-                self.input_box = ui.textarea(placeholder="Type your message (send with ctrl+enter or the send button)").props('autogrow input-style="max-height: 100px"').classes('grow resize-none overflow-y-auto')
-                self.send_btn = ui.button('send', on_click=self._on_send).classes(BUTTON_STYLE)
+            with ui.row().classes('chat-input-row'):
+                self.input_box = ui.textarea(placeholder="Type your message (send with ctrl+enter or the send button)").props('autogrow input-style="max-height: 100px"').classes('chat-input-text-area')
+                self.send_btn = ui.button('send', on_click=self._on_send).classes('pd-button')
                 self.send_btn.props('id=send-btn')
-                self.stop_btn = ui.button('stop', on_click=self._on_stop, color="red").classes(BUTTON_STYLE)
+                self.stop_btn = ui.button('stop', on_click=self._on_stop, color='red').classes('pd-button')
 
         self.auto_collapse_accordian = True
         self.auto_scroll = True
@@ -118,17 +122,17 @@ class ChatView:
                if cr.role == 'assistant' and cr.content:
                    for part in cr.content:
                        if part.type == 'text':
-                           ui.markdown(part.data['text']).classes('self-start bg-blue-900 break-words text-white p-2 rounded-lg max-w-[80%]  ').style('user-select: text')
+                           ui.markdown(part.data['text']).classes('chat-markdown assistant-message').style('user-select: text')
 
                if cr.tool_calls:
                    for tc in cr.tool_calls:
                        ui.expansion('tool call')
-                       ui.markdown(f'``` {str(tc)} ```').classes('self-start bg-yellow-900 text-white p-2 rounded-lg max-w-[80%]')
+                       ui.markdown(f'``` {str(tc)} ```').classes('chat-markdown tool-call-message')
 
                if cr.role == 'user' and cr.content:
                    for part in cr.content:
                        if part.type == 'text':
-                           ui.markdown(part.data['text']).classes('self-end bg-emerald-900 break-words text-white p-2 rounded-lg max-w-[80%]').style('user-select: text')
+                           ui.markdown(part.data['text']).classes('chat-markdown user-message').style('user-select: text')
             ui.timer(0, self._scroll_to_bottom, once=True)
 
     def _reset_current(self):
@@ -162,7 +166,7 @@ class ChatView:
             self.input_box.value = ''
 
             with self.chat_column:
-                ui.markdown(user_input).classes('self-end bg-emerald-900 break-words text-white p-2 rounded-lg max-w-[80%]').style('user-select: text')
+                ui.markdown(user_input).classes('chat-markdown user-message').style('user-select: text')
                 self._scroll_to_bottom()
             
             self._send_handler(user_input)
@@ -187,7 +191,7 @@ class ChatView:
         self._session_summary_label.set_text('LOADING')
 
         async def update():
-            self._session = self._app_manager.make_runtime(self._config)
+            self._session = await asyncio.to_thread(self._app_manager.make_runtime, self._config)
             self._session_summary_label.set_text(self._get_session_summary())
             if isinstance(self._session.guardrail, DesktopGuardrail):
                 self._session.guardrail.set_event_handler(self._guardrail_handler)
@@ -215,7 +219,7 @@ class ChatView:
                     self._accordian = ui.expansion('tool call') # create collapsable element for the tool calls
                     self._accordian.open()
                     with self._accordian:
-                        self._current_markdown = ui.markdown('').classes('self-start bg-yellow-900 text-white p-2 rounded-lg max-w-[80%]')
+                        self._current_markdown = ui.markdown('').classes('chat-markdown tool-call-message')
                         self._current_content = ''
 
         if message.behavior == 'thinking':
@@ -231,7 +235,7 @@ class ChatView:
                     self._accordian = ui.expansion('thinking') #create a new expansion for thinking output
                     self._accordian.open()
                     with self._accordian:
-                        self._current_markdown = ui.markdown('').classes('self-start bg-gray-700 break-words text-white p-2 rounded-lg max-w-[80%]')
+                        self._current_markdown = ui.markdown('').classes('chat-markdown thinking-message')
                         self._current_content = ''
 
         if message.behavior == 'replying' and self._current_behavior != 'replying':
@@ -241,14 +245,14 @@ class ChatView:
                 self._accordian = None
             self._current_behavior = 'replying'
             with self.chat_column:
-                self._current_markdown = ui.markdown('').classes('self-start  bg-blue-900  break-words text-white p-2 rounded-lg max-w-[80%]').style('user-select: text')
+                self._current_markdown = ui.markdown('').classes('chat-markdown assistant-message').style('user-select: text')
                 self._current_content = ''
 
         if message.behavior == 'error':
             if self._current_behavior != 'error':
                 self._current_behavior = 'error'
                 with self.chat_column:
-                    self._current_markdown = ui.markdown('').classes('self-start bg-red-900 text-white p-2 rounded-lg max-w-[80%]')
+                    self._current_markdown = ui.markdown('').classes('chat-markdown error-message')
                     self._current_content = ''
 
         if message.behavior == 'done':

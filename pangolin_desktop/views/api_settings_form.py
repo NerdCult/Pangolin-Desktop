@@ -9,7 +9,6 @@ class ApiSettingsForm():
     def __init__(self, app_manager: AppManager, config: Config, rebuild: callable):
         self._app_manager = app_manager
         self._config = config
-        self.current_factory_args_names = [name for name, _ in self._app_manager.runtime_factory_args(self._config.api)]
     
         with ui.column().classes('w-full gap-2'):            
     #### session name ####
@@ -45,7 +44,7 @@ class ApiSettingsForm():
                  self._config.url = value.sender.value
                  rebuild()
 
-            if 'url' in self.current_factory_args_names:
+            if 'url' in [name for name, _ in self._app_manager.runtime_factory_args(self._config.api)]:
                 ui.input(label='url', value=self._config.url).classes('w-full').on('keydown.enter', lambda e: url_changed(e)).on('blur',  lambda e: url_changed(e))
 
     #### api key ####
