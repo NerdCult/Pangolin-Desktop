@@ -29,6 +29,7 @@ pre code {
     align-items: center;
     gap: 0.5rem;
     margin-top: 0.5rem;
+    white-space: pre-wrap;
 }
 
 .pd-button {

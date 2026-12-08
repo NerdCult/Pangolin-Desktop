@@ -112,7 +112,7 @@ class ChatView:
         '''
         get a session summart string for display
         '''
-        return f'SESSION: {self._config.name}, API: {self._config.api}, MODEL: {self._config.model} '
+        return f'SESSION: {self._config.name}     API: {self._config.api}     MODEL: {self._config.model} '
 
     def _reload_chat(self):
         '''
