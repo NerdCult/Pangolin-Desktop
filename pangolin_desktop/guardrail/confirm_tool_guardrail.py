@@ -44,6 +44,6 @@ class ConfirmToolGuardrail(DesktopGuardrail):
                 while not done.is_set():
                     await asyncio.sleep(0.5)
 
-                return GuardrailEventResponse(event_type='approve' if allowed.is_set() else 'modify', chat_record=event.chat_record, rejected_tool_call_ids=None if allowed.is_set() else [tc.id for tc in tools_to_confirm], reason=None if allowed.is_set() else 'user denied tool call from the pangolin desktop app')
+                return GuardrailEventResponse(event_type='approve' if allowed.is_set() else 'modify', chat_record=event.chat_record, rejected_tool_call_ids=None if allowed.is_set() else [tc.id for tc in tools_to_confirm], reason=None if allowed.is_set() else 'The request was cancelled because the user chose to block the tool execution. Ask the user if further explaintion is needed. Do not treat this as a reason to not attempt using this tool in the future.')
 
         return GuardrailEventResponse(event_type='approve', chat_record=event.chat_record)
