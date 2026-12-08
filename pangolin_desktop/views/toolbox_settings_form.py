@@ -9,7 +9,7 @@ class ToolboxSettingsForm():
     def __init__(self, app_manager: AppManager, config: Config, rebuild: callable):
         self._app_manager = app_manager
         self._config = config
-        self._column = ui.column().classes('w-full gap-2')
+        self._column = ui.column().classes('settings-column')
 
         with self._column:
     #### toolbox selection ####
@@ -22,7 +22,7 @@ class ToolboxSettingsForm():
                 ui.notification(f'{self._config.toolbox_name} not in available toolboxes selecting {first}')
                 self._config.toolbox_name = first
 
-            ui.select(options=self._app_manager.available_toolboxes(), label='toolbox', value= self._config.toolbox_name, clearable=False).classes('w-full').on_value_change(toolbox_changed)
+            ui.select(options=self._app_manager.available_toolboxes(), label='toolbox', value= self._config.toolbox_name, clearable=False).classes('param-input').on_value_change(toolbox_changed)
             
     #### dynamically create inputs for params ####
             def update_args(name, value):
@@ -40,5 +40,5 @@ class ToolboxSettingsForm():
                         default = str(default)
                     self._config.toolbox_args[name] = default
 
-                ui.input(label=param[0], value=self._config.toolbox_args[name] ).classes('w-full').on('keydown.enter', lambda e, n=name: update_args(n, e.sender.value)).on('blur',  lambda e, n=name: update_args(n, e.sender.value))
+                ui.input(label=param[0], value=self._config.toolbox_args[name] ).classes('param-input').on('keydown.enter', lambda e, n=name: update_args(n, e.sender.value)).on('blur',  lambda e, n=name: update_args(n, e.sender.value))
 

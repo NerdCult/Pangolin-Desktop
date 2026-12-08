@@ -9,7 +9,7 @@ class MemorySettingsForm():
     def __init__(self, app_manager: AppManager, config: Config, rebuild: callable):
         self._app_manager = app_manager
         self._config = config
-        self._column = ui.column().classes('w-full gap-2')
+        self._column = ui.column().classes('settings-column')
 
         with self._column:
     #### memory manager selection ####
@@ -22,7 +22,7 @@ class MemorySettingsForm():
                 ui.notification(f'{self._config.memory_manager_name} not in available memory managers selecting {first}')
                 self._config.memory_manager_name = first
                 
-            ui.select(options=self._app_manager.available_memory_managers(), label='memory manager', value= self._config.memory_manager_name, clearable=False).classes('w-full').on_value_change(memory_changed)
+            ui.select(options=self._app_manager.available_memory_managers(), label='memory manager', value= self._config.memory_manager_name, clearable=False).classes('param-input').on_value_change(memory_changed)
             
     #### dynamically create inputs for params ####
             def update_args(name, value):
@@ -39,7 +39,7 @@ class MemorySettingsForm():
                             continue
                     self._config.memory_manager_args[name] = default
 
-                input = ui.input(label=name, value=self._config.memory_manager_args[name] ).classes('w-full').on('keydown.enter', lambda e, n=name: update_args(n, e.sender.value)).on('blur',  lambda e, n=name: update_args(n, e.sender.value))
+                input = ui.input(label=name, value=self._config.memory_manager_args[name] ).classes('param-input').on('keydown.enter', lambda e, n=name: update_args(n, e.sender.value)).on('blur',  lambda e, n=name: update_args(n, e.sender.value))
 
                 if 'uuid' in str(param[2]):
                     arg_key = name

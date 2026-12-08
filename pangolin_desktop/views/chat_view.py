@@ -122,17 +122,17 @@ class ChatView:
                if cr.role == 'assistant' and cr.content:
                    for part in cr.content:
                        if part.type == 'text':
-                           ui.markdown(part.data['text']).classes('chat-markdown assistant-message').style('user-select: text')
+                           ui.markdown(part.data['text']).classes('pd-markdown assistant-message')
 
                if cr.tool_calls:
                    for tc in cr.tool_calls:
                        ui.expansion('tool call')
-                       ui.markdown(f'``` {str(tc)} ```').classes('chat-markdown tool-call-message')
+                       ui.markdown(f'``` {str(tc)} ```').classes('pd-markdown tool-call-message')
 
                if cr.role == 'user' and cr.content:
                    for part in cr.content:
                        if part.type == 'text':
-                           ui.markdown(part.data['text']).classes('chat-markdown user-message').style('user-select: text')
+                           ui.markdown(part.data['text']).classes('pd-markdown user-message')
             ui.timer(0, self._scroll_to_bottom, once=True)
 
     def _reset_current(self):
@@ -166,7 +166,7 @@ class ChatView:
             self.input_box.value = ''
 
             with self.chat_column:
-                ui.markdown(user_input).classes('chat-markdown user-message').style('user-select: text')
+                ui.markdown(user_input).classes('pd-markdown user-message')
                 self._scroll_to_bottom()
             
             self._send_handler(user_input)
@@ -219,7 +219,7 @@ class ChatView:
                     self._accordian = ui.expansion('tool call') # create collapsable element for the tool calls
                     self._accordian.open()
                     with self._accordian:
-                        self._current_markdown = ui.markdown('').classes('chat-markdown tool-call-message')
+                        self._current_markdown = ui.markdown('').classes('pd-markdown tool-call-message')
                         self._current_content = ''
 
         if message.behavior == 'thinking':
@@ -235,7 +235,7 @@ class ChatView:
                     self._accordian = ui.expansion('thinking') #create a new expansion for thinking output
                     self._accordian.open()
                     with self._accordian:
-                        self._current_markdown = ui.markdown('').classes('chat-markdown thinking-message')
+                        self._current_markdown = ui.markdown('').classes('pd-markdown thinking-message')
                         self._current_content = ''
 
         if message.behavior == 'replying' and self._current_behavior != 'replying':
@@ -245,14 +245,14 @@ class ChatView:
                 self._accordian = None
             self._current_behavior = 'replying'
             with self.chat_column:
-                self._current_markdown = ui.markdown('').classes('chat-markdown assistant-message').style('user-select: text')
+                self._current_markdown = ui.markdown('').classes('pd-markdown assistant-message')
                 self._current_content = ''
 
         if message.behavior == 'error':
             if self._current_behavior != 'error':
                 self._current_behavior = 'error'
                 with self.chat_column:
-                    self._current_markdown = ui.markdown('').classes('chat-markdown error-message')
+                    self._current_markdown = ui.markdown('').classes('pd-markdown error-message')
                     self._current_content = ''
 
         if message.behavior == 'done':

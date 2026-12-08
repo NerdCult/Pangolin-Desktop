@@ -44,10 +44,30 @@ pre code {
 }
 
 .pd-button:active {
-    transform: translateY(3px)
+    transform: translateY(1px)
 }
 
 .chat-input-row {
+    width: 100%;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    height: auto;
+    min-height: 0;
+}
+
+.choices-dialog-row {
+    width: 100%;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    height: auto;
+    min-height: 0;
+}
+
+.confirm-dialog-row {
     width: 100%;
     flex-shrink: 0;
     align-items: center;
@@ -63,7 +83,7 @@ pre code {
     resize: none;
 }
 
-.chat-markdown {
+.pd-markdown {
     break-word: break-all;
     border-radius: 0.5rem;
     max-width: 80%;
@@ -71,16 +91,22 @@ pre code {
     word-wrap: break-word;
 }
 
+.confirm-markdown {
+    width: 100%;
+}
+
 .user-message {
     align-self: flex-end;
     background-color: #064e3b;
     color:white;
+    user-select: text;
 }
 
 .assistant-message {
     align-self: flex-start;
     background-color: #1e3a8a;
     color: white;
+    user-select: text;
 }
 
 .thinking-message {
@@ -99,4 +125,24 @@ pre code {
     align-self: flex-start;
     background-color: #7f1d1d;
     color: white;
+    user-select: text;
+}
+
+.pd-dialog {
+    background-color:#2d3748;
+    color: white;
+    border-radius:0.5rem;
+}
+
+.settings-column {
+    width: 100%;
+    gap: 0.5rem;
+}
+
+.param-input{
+    width: 100%;
+}
+
+.param-input:focus {
+    outline: 2px solid #63b3ed;
 }

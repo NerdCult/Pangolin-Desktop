@@ -8,7 +8,7 @@ class ChoicesDialog:
     helper dialog to let the user select an option from a series of choices
     '''
     def __init__(self, choices: list[str], on_confirm: callable[str], on_cancel: callable, on_delete_choice: callable[str] | None = None, label: str = 'Make a selection:'):
-        self._dialog = ui.dialog().props('persistent').style('background:#2d3748;color:#f9fafb;border-radius:0.5rem')
+        self._dialog = ui.dialog().props('persistent').classes('pd-dialog')
         self._on_confirm = on_confirm
         self._on_cancel = on_cancel
         self._on_delete = on_delete_choice
@@ -26,12 +26,12 @@ class ChoicesDialog:
         with self._dialog:
             with self._column:
                 ui.label(self._label_text)
-                self._selector = ui.select(options=self._choices, value=self._chosen, clearable=False).classes('w-full').on_value_change(choice_changed)
-                with ui.row().classes("w-full shrink-0 items-center gap-2 mt-2 h-auto min-h-0"):
+                self._selector = ui.select(options=self._choices, value=self._chosen, clearable=False).classes('param-input').on_value_change(choice_changed)
+                with ui.row().classes('choices-dialog-row'):
                     if self._on_delete:
-                        ui.button(text='delete', color='red', on_click=self._delete)
-                    ui.button(text='confirm', on_click=self._confirm)
-                    ui.button(text='cancel', on_click=self._cancel)
+                        ui.button(text='delete', color='red', on_click=self._delete).classes('pd-button')
+                    ui.button(text='confirm', on_click=self._confirm).classes('pd-button')
+                    ui.button(text='cancel', on_click=self._cancel).classes('pd-button')
 
 
     def _confirm(self):

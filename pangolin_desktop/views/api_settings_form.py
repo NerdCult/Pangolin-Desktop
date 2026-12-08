@@ -10,7 +10,7 @@ class ApiSettingsForm():
         self._app_manager = app_manager
         self._config = config
     
-        with ui.column().classes('w-full gap-2'):            
+        with ui.column().classes('settings-column'):            
     #### session name ####
             def name_changed(value):
                  val = value.sender.value
@@ -22,7 +22,7 @@ class ApiSettingsForm():
 
                  self._config.name = val
 
-            self._name_input = ui.input(label='session name', value=self._config.name).classes('w-full').on('keydown.enter', lambda e: name_changed(e)).on('blur',  lambda e: name_changed(e))
+            self._name_input = ui.input(label='session name', value=self._config.name).classes('param-input').on('keydown.enter', lambda e: name_changed(e)).on('blur',  lambda e: name_changed(e))
 
     #### api ####
             def api_changed(value):
@@ -34,7 +34,7 @@ class ApiSettingsForm():
                 ui.notification(f'{self._config.api} not in available apis selecting {first}')
                 self._config.api = first
             
-            ui.select(options=self._app_manager.available_apis(), label='API', value= self._config.api, clearable=False).classes('w-full').on_value_change(api_changed)
+            ui.select(options=self._app_manager.available_apis(), label='API', value= self._config.api, clearable=False).classes('param-input').on_value_change(api_changed)
 
             if not self._config.api or self._config.api == '':
                 return
@@ -45,7 +45,7 @@ class ApiSettingsForm():
                  rebuild()
 
             if 'url' in [name for name, _ in self._app_manager.runtime_factory_args(self._config.api)]:
-                ui.input(label='url', value=self._config.url).classes('w-full').on('keydown.enter', lambda e: url_changed(e)).on('blur',  lambda e: url_changed(e))
+                ui.input(label='url', value=self._config.url).classes('param-input').on('keydown.enter', lambda e: url_changed(e)).on('blur',  lambda e: url_changed(e))
 
     #### api key ####
             def key_changed(value):
@@ -57,7 +57,7 @@ class ApiSettingsForm():
                 ui.notification(f'{self._config.key} not in available keys selecting {first}')
                 self._config.key = first
 
-            ui.select(options=self._app_manager.available_keys(), label='key', value= self._config.key, clearable=False).classes('w-full').on_value_change(key_changed)
+            ui.select(options=self._app_manager.available_keys(), label='key', value= self._config.key, clearable=False).classes('param-input').on_value_change(key_changed)
 
     #### models ####
             def model_changed(value):
@@ -70,28 +70,28 @@ class ApiSettingsForm():
                     ui.notification(f'{self._config.model} not in available models selecting {first}')
                     self._config.model = first
 
-                ui.select(options=self._app_manager.available_models(self._config.api, self._config.url, self._config.key), label='model', value= self._config.model,   clearable=False).classes('w-full').on_value_change(model_changed)
+                ui.select(options=self._app_manager.available_models(self._config.api, self._config.url, self._config.key), label='model', value= self._config.model,   clearable=False).classes('param-input').on_value_change(model_changed)
 
     #### system prompt ####
             def system_prompt_changed(value):
                 self._config.system_prompt = value.sender.value
             
-            ui.textarea(label='system prompt', value=self._config.system_prompt).classes('w-full').on('keydown.enter', lambda e: system_prompt_changed(e)).on('blur',  lambda e: system_prompt_changed(e))
+            ui.textarea(label='system prompt', value=self._config.system_prompt).classes('param-input').on('keydown.enter', lambda e: system_prompt_changed(e)).on('blur',  lambda e: system_prompt_changed(e))
 
     #### max tokens ####
             def max_tokens_changed(value):
                  self._config.max_tokens = value.sender.value                 
             
-            ui.input(label='max tokens (client side for submission)', value=self._config.max_tokens).classes('w-full').on('keydown.enter', lambda e: max_tokens_changed(e)).on('blur',  lambda e: max_tokens_changed(e))
+            ui.input(label='max tokens (client side for submission)', value=self._config.max_tokens).classes('param-input').on('keydown.enter', lambda e: max_tokens_changed(e)).on('blur',  lambda e: max_tokens_changed(e))
 
     #### max rounds ####
             def max_rounds_changed(value):
                  self._config.max_rounds = value.sender.value                 
             
-            ui.input(label='max rounds (agent loop cycles per single user input)', value=self._config.max_rounds).classes('w-full').on('keydown.enter', lambda e: max_rounds_changed(e)).on('blur',  lambda e: max_rounds_changed(e))
+            ui.input(label='max rounds (agent loop cycles per single user input)', value=self._config.max_rounds).classes('param-input').on('keydown.enter', lambda e: max_rounds_changed(e)).on('blur',  lambda e: max_rounds_changed(e))
 
     #### api kwargs ####
             def api_kwargs_changed(value):
                              self._config.api_kwargs = value.sender.value
             
-            ui.textarea(label='api kwargs (value will be evaluated as a python dict using ast.literal_eval)', value=self._config.api_kwargs).classes('w-full').on('keydown.enter', lambda e: api_kwargs_changed(e)).on('blur',  lambda e: api_kwargs_changed(e))
+            ui.textarea(label='api kwargs (value will be evaluated as a python dict using ast.literal_eval)', value=self._config.api_kwargs).classes('param-input').on('keydown.enter', lambda e: api_kwargs_changed(e)).on('blur',  lambda e: api_kwargs_changed(e))
