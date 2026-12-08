@@ -71,6 +71,7 @@ class ChatView:
         self._app_manager: AppManager = app_manager
         self._session: AgentRuntime | None = None
         self._queue = asyncio.Queue()
+        self._pause_polling = Event()
 
         #### create queue polling to pull AgentMessages and populate the chat view
         def poll():
@@ -78,9 +79,12 @@ class ChatView:
             pull messages off the queue and concate by message type 
             only update the ui on queue empty or message type change
             '''
+            if self._pause_polling.is_set():
+                return False
+            
             temp_msg: AgentMessage | None = None
             try:
-                while True:
+                while True and not self._pause_polling.is_set():
                     msg: AgentMessage = self._queue.get_nowait()
                     if msg is None:
                         if temp_msg:
@@ -94,9 +98,11 @@ class ChatView:
                         self.add_message(temp_msg)
                         temp_msg = msg
 
-            except asyncio.QueueEmpty:           
+            except asyncio.QueueEmpty:     
+                pass      
+            if temp_msg:
                 self.add_message(temp_msg)
-                return False
+            return False
             
         ui.timer(0.1, poll) # yield enough delay in timer to make sure the web sockets and other event loop events can keep the app alive
         
@@ -274,8 +280,17 @@ class ChatView:
             cd.open()
 
     def _guardrail_handler(self, event_message: str, on_yes: callable, on_no: callable):
+        self._pause_polling.set()
+        def yes():
+            self._pause_polling.clear()
+            on_yes()
+
+        def no():
+            self._pause_polling.clear()
+            on_no()
+
         def show():
-            self._show_gr_dialog(event_message, on_yes, on_no)
+            self._show_gr_dialog(event_message, yes, no)
         self._main_loop.call_soon_threadsafe(show)
 
     def _wire_session(self):
