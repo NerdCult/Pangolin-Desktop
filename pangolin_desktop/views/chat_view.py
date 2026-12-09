@@ -11,7 +11,7 @@ from ..core.types.config import Config
 from pangolin_agent.messages import AgentMessage, ChatRecord
 from pangolin_agent.core.interfaces import AgentRuntime
 from pangolin_agent.core.exceptions import PangolinError
-from pangolin_agent.messages import user_record
+from pangolin_agent.messages import user_record, Part
 from .settings_view import SettingsView
 from .confirm_dialog import ConfirmDialog
 
@@ -54,7 +54,7 @@ class ChatView:
 
             # Input row - stays at bottom, doesn't shrink
             with ui.row().classes('chat-input-row'):
-                async def _on_file_selected(event):
+                async def _on_file_uploaded(event):
                     file_type = event.file.name.split('.')[-1].lower()
                     if file_type in ['jpg', 'jpeg', 'png']:
                         self._current_attachments[event.file.name] = event.file
@@ -62,16 +62,17 @@ class ChatView:
                         return
 
                     ui.notification(f'{event.file.name} is an unsupported type')
-
                 def _on_removed(event):
                     for filename in event.args:
                         if filename in self._current_attachments.keys():
                             self._current_attachments.pop(filename)
                             ui.notification(f'{filename} removed from attachments')
 
-                self._file_add = ui.upload(on_upload=_on_file_selected, label='pick a file').props('id="file_add"').on('removed', _on_removed, js_handler='(files) => emit(files.map(f => f.name))')
+                self._file_add = ui.upload(on_upload=_on_file_uploaded, label='pick a file').on('removed', _on_removed, js_handler='(files) => emit(files.map(f => f.name))')
                 self._file_add.set_visibility(False)
-                self.send_btn = ui.button('+', on_click=self._on_add_attachment).classes('pd-button').props('flat')
+            with ui.row().classes('chat-input-row'):
+
+                self._attachment_btn = ui.button(text='+', on_click=self._on_add_attachment).classes('pd-button').props('flat')
                 self.input_box = ui.textarea(placeholder="Type your message (send with ctrl+enter or the send button)").props('autogrow input-style="max-height: 100px"').classes('chat-input-text-area')
                 self.send_btn = ui.button('send', on_click=self._on_send).classes('pd-button')
                 self.send_btn.props('id=send-btn')
@@ -178,11 +179,13 @@ class ChatView:
             ui.run_javascript("document.querySelector('.chat-scroll-container').scrollTop = document.querySelector('.chat-scroll-container').scrollHeight")
 
     def _on_add_attachment(self):
+        self._attachment_btn.text = '+' if self._file_add.visible else '🔽'
         self._file_add.set_visibility(not self._file_add.visible)
 
     def _process_attachments(self):
         if self._current_attachments:
             print('has attachments')
+            self._file_add.reset()
             return []
         else:
             print('does not have attachments')
@@ -209,6 +212,10 @@ class ChatView:
                 self._scroll_to_bottom()
 
             chat_record = user_record(user_input)
+
+            for part in attachment_parts:
+                chat_record.content.append(part)
+
             self._send_handler(chat_record)
             self._file_add.set_visibility(False)
 
