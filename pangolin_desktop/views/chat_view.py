@@ -58,6 +58,9 @@ class ChatView:
                     if file_type in ['jpg', 'jpeg', 'png']:
                         self._current_attachments[event.file.name] = event.file
                         ui.notification(f'{event.file.name} added to attachments')
+                        return
+
+                    ui.notification(f'{event.file.name} is an unsupported type')
 
                 def _on_removed(event):
                     for filename in event.args:
@@ -182,8 +185,8 @@ class ChatView:
         display the users input
         invoke _send_handler
         '''
+        self._reset_current()
         if self._send_handler:
-            self._reset_current()
             user_input = self.input_box.value
 
             if user_input == '':
