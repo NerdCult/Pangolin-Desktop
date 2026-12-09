@@ -11,6 +11,7 @@ from ..core.types.config import Config
 from pangolin_agent.messages import AgentMessage, ChatRecord
 from pangolin_agent.core.interfaces import AgentRuntime
 from pangolin_agent.core.exceptions import PangolinError
+from pangolin_agent.messages import user_record
 from .settings_view import SettingsView
 from .confirm_dialog import ConfirmDialog
 
@@ -179,6 +180,14 @@ class ChatView:
     def _on_add_attachment(self):
         self._file_add.set_visibility(not self._file_add.visible)
 
+    def _process_attachments(self):
+        if self._current_attachments:
+            print('has attachments')
+            return []
+        else:
+            print('does not have attachments')
+            return []
+
     def _on_send(self):
         '''
         check the _send_handler is set
@@ -186,6 +195,7 @@ class ChatView:
         invoke _send_handler
         '''
         self._reset_current()
+        attachment_parts = self._process_attachments()
         if self._send_handler:
             user_input = self.input_box.value
 
@@ -197,8 +207,9 @@ class ChatView:
             with self.chat_column:
                 ui.markdown(user_input).classes('pd-markdown user-message')
                 self._scroll_to_bottom()
-            
-            self._send_handler(user_input)
+
+            chat_record = user_record(user_input)
+            self._send_handler(chat_record)
             self._file_add.set_visibility(False)
 
     def _on_stop(self):
