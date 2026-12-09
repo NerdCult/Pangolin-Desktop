@@ -111,7 +111,10 @@ class PangolinManager(AppManager):
                 if param_value == '' and 'None' in type_str:
                     return None
                 if 'list' in type_str:
+                    if isinstance(param_value, list):
+                        return param_value
                     return param_value.split(',')
+                    
                 if 'uuid' in type_str:
                     return UUID(param_value)
                 if 'int' in type_str:
@@ -124,6 +127,7 @@ class PangolinManager(AppManager):
                     raise PangolinValueError(f'parameter {name} is a required value')
                 return param_value
             except Exception as e:
+                print (f'{name} {param_value} {type_str}')
                 raise PangolinValueError(f'parameter {name} could not be correctly parsed as the type {type_str}')
         else:
             return default

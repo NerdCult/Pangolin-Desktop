@@ -53,10 +53,26 @@ class ChatView:
 
             # Input row - stays at bottom, doesn't shrink
             with ui.row().classes('chat-input-row'):
+                async def _on_file_selected(event):
+                    file_type = event.file.name.split('.')[-1].lower()
+                    if file_type in ['jpg', 'jpeg', 'png']:
+                        self._current_attachments[event.file.name] = event.file
+                        ui.notification(f'{event.file.name} added to attachments')
+
+                def _on_removed(event):
+                    for filename in event.args:
+                        if filename in self._current_attachments.keys():
+                            self._current_attachments.pop(filename)
+                            ui.notification(f'{filename} removed from attachments')
+
+                self._file_add = ui.upload(on_upload=_on_file_selected, label='pick a file').props('id="file_add"').on('removed', _on_removed, js_handler='(files) => emit(files.map(f => f.name))')
+                self._file_add.set_visibility(False)
+                self.send_btn = ui.button('+', on_click=self._on_add_attachment).classes('pd-button').props('flat')
                 self.input_box = ui.textarea(placeholder="Type your message (send with ctrl+enter or the send button)").props('autogrow input-style="max-height: 100px"').classes('chat-input-text-area')
                 self.send_btn = ui.button('send', on_click=self._on_send).classes('pd-button')
                 self.send_btn.props('id=send-btn')
                 self.stop_btn = ui.button('stop', on_click=self._on_stop, color='red').classes('pd-button')
+                
 
         self.auto_collapse_accordian = True
         self.auto_scroll = True
@@ -68,6 +84,7 @@ class ChatView:
         self._current_markdown = None
         self._current_content = ''
         self._accordian = None
+        self._current_attachments = {}
         self._app_manager: AppManager = app_manager
         self._session: AgentRuntime | None = None
         self._queue = asyncio.Queue()
@@ -156,6 +173,9 @@ class ChatView:
         if self.auto_scroll:
             ui.run_javascript("document.querySelector('.chat-scroll-container').scrollTop = document.querySelector('.chat-scroll-container').scrollHeight")
 
+    def _on_add_attachment(self):
+        self._file_add.set_visibility(not self._file_add.visible)
+
     def _on_send(self):
         '''
         check the _send_handler is set
@@ -176,6 +196,7 @@ class ChatView:
                 self._scroll_to_bottom()
             
             self._send_handler(user_input)
+            self._file_add.set_visibility(False)
 
     def _on_stop(self):
         '''
