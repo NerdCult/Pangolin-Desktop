@@ -197,7 +197,7 @@ class ChatView:
                 buf = io.BytesIO()
                 image.save(buf, format='PNG')
                 b64 = base64.b64encode(buf.getvalue()).decode('ascii')
-                p = Part(type='image_url', data={'url':f'data:image/png;base64,{b64}' })
+                p = Part(type='image_url', data={'media_type': 'image/png', 'base64': b64})
                 retval.append(p)
             self._current_attachments.clear()
             self._file_add.reset()
