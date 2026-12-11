@@ -2,6 +2,9 @@
 
 from typing import Any
 from nicegui import ui
+from PIL import Image
+import io
+import base64
 import asyncio
 from threading import Event
 from pathlib import Path
@@ -72,7 +75,7 @@ class ChatView:
                 self._file_add.set_visibility(False)
             with ui.row().classes('chat-input-row'):
 
-                self._attachment_btn = ui.button(text='+', on_click=self._on_add_attachment).classes('pd-button').props('flat')
+                self._attachment_btn = ui.button(text='🔼', on_click=self._on_add_attachment).classes('attachment-button').props('flat')
                 self.input_box = ui.textarea(placeholder="Type your message (send with ctrl+enter or the send button)").props('autogrow input-style="max-height: 100px"').classes('chat-input-text-area')
                 self.send_btn = ui.button('send', on_click=self._on_send).classes('pd-button')
                 self.send_btn.props('id=send-btn')
@@ -90,6 +93,7 @@ class ChatView:
         self._current_content = ''
         self._accordian = None
         self._current_attachments = {}
+        self._upload_dir = Path('.\\uploads')
         self._app_manager: AppManager = app_manager
         self._session: AgentRuntime | None = None
         self._queue = asyncio.Queue()
@@ -179,26 +183,36 @@ class ChatView:
             ui.run_javascript("document.querySelector('.chat-scroll-container').scrollTop = document.querySelector('.chat-scroll-container').scrollHeight")
 
     def _on_add_attachment(self):
-        self._attachment_btn.text = '+' if self._file_add.visible else '🔽'
+        self._attachment_btn.text = '🔼' if self._file_add.visible else '🔽'
         self._file_add.set_visibility(not self._file_add.visible)
 
-    def _process_attachments(self):
+    async def _process_attachments(self):
         if self._current_attachments:
-            print('has attachments')
+            retval = []
+            for name in self._current_attachments.keys():
+                file = self._current_attachments[name]
+                data = await file.read()
+                image = Image.open(io.BytesIO(data))
+                image.thumbnail((512, 512))
+                buf = io.BytesIO()
+                image.save(buf, format='PNG')
+                b64 = base64.b64encode(buf.getvalue()).decode('ascii')
+                p = Part(type='image_url', data={'url':f'data:image/png;base64,{b64}' })
+                retval.append(p)
+            self._current_attachments.clear()
             self._file_add.reset()
-            return []
+            return retval
         else:
-            print('does not have attachments')
             return []
 
-    def _on_send(self):
+    async def _on_send(self):
         '''
         check the _send_handler is set
         display the users input
         invoke _send_handler
         '''
         self._reset_current()
-        attachment_parts = self._process_attachments()
+        attachment_parts = await self._process_attachments()
         if self._send_handler:
             user_input = self.input_box.value
 
