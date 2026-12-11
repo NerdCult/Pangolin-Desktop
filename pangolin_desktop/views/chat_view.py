@@ -86,6 +86,7 @@ class ChatView:
         self.auto_scroll = True
         self.show_thinking = True
         self.show_tool_calls = True
+        self.max_image_dimensions = 1024
         self._send_handler: Any = None
         self._interrupt_cb: Any = None
         self._current_behavior: str = ''
@@ -193,7 +194,7 @@ class ChatView:
                 file = self._current_attachments[name]
                 data = await file.read()
                 image = Image.open(io.BytesIO(data))
-                image.thumbnail((512, 512))
+                image.thumbnail((self.max_image_dimensions, self.max_image_dimensions))
                 buf = io.BytesIO()
                 image.save(buf, format='PNG')
                 b64 = base64.b64encode(buf.getvalue()).decode('ascii')
