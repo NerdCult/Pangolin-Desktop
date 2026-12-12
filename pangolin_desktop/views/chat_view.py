@@ -164,7 +164,15 @@ class ChatView:
 
                if cr.role == 'user' and cr.content:
                    for part in cr.content:
-                       if part.type == 'text':
+                        if part.type == 'image_url':
+                            def open_big(src: str):
+                                with ui.dialog() as dialog, ui.card().classes('user-image-container'):
+                                    ui.image(src).classes('user-image')
+                                dialog.open()
+
+                            img = ui.image(Path(self._upload_dir).joinpath(part.extra['file_name'])).classes('user-image-thumbnail')
+                            img.on('click', lambda s=img.source: open_big(s))
+                        if part.type == 'text':
                            ui.markdown(part.data['text']).classes('pd-markdown user-message')
             ui.timer(0, self._scroll_to_bottom, once=True)
 
@@ -240,7 +248,7 @@ class ChatView:
             chat_record = user_record(user_input)
 
             for part in attachment_parts:
-                chat_record.content.append(part)
+                chat_record.content.insert(0, part)
 
             self._send_handler(chat_record)
             self._file_add.set_visibility(False)
