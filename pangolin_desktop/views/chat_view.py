@@ -3,11 +3,10 @@
 from typing import Any
 from nicegui import ui
 from PIL import Image
-import io
-import base64
-import asyncio
+import io, base64, asyncio
 from threading import Event
 from pathlib import Path
+from datetime import datetime
 from ..core.interfaces.app_manager import AppManager
 from ..core.interfaces.desktop_guardrail import DesktopGuardrail
 from ..core.types.config import Config
@@ -94,7 +93,8 @@ class ChatView:
         self._current_content = ''
         self._accordian = None
         self._current_attachments = {}
-        self._upload_dir = Path('.\\uploads')
+        self._upload_dir = Path('./uploads')
+        Path.mkdir(self._upload_dir, exist_ok=True)
         self._app_manager: AppManager = app_manager
         self._session: AgentRuntime | None = None
         self._queue = asyncio.Queue()
@@ -195,10 +195,12 @@ class ChatView:
                 data = await file.read()
                 image = Image.open(io.BytesIO(data))
                 image.thumbnail((self.max_image_dimensions, self.max_image_dimensions))
+                save_name = f'{Path(name).stem}_{datetime.now().strftime('%Y%m%d%h_%H%M%S')}{Path(name).suffix}'
+                image.save(Path(self._upload_dir).joinpath(save_name), format='PNG')
                 buf = io.BytesIO()
                 image.save(buf, format='PNG')
                 b64 = base64.b64encode(buf.getvalue()).decode('ascii')
-                p = Part(type='image_url', data={'media_type': 'image/png', 'base64': b64})
+                p = Part(type='image_url', data={'media_type': 'image/png', 'base64': b64}, extra={'file_name': save_name})
                 retval.append(p)
             self._current_attachments.clear()
             self._file_add.reset()
@@ -213,7 +215,7 @@ class ChatView:
         invoke _send_handler
         '''
         self._reset_current()
-        attachment_parts = await self._process_attachments()
+        attachment_parts: list[Part] = await self._process_attachments()
         if self._send_handler:
             user_input = self.input_box.value
 
@@ -223,6 +225,15 @@ class ChatView:
             self.input_box.value = ''
 
             with self.chat_column:
+                for part in attachment_parts:
+                    if part.extra and 'file_name' in part.extra.keys():
+                        def open_big(src: str):
+                            with ui.dialog() as dialog, ui.card().classes('user-image-container'):
+                                ui.image(src).classes('user-image')
+                            dialog.open()
+
+                        img = ui.image(Path(self._upload_dir).joinpath(part.extra['file_name'])).classes('user-image-thumbnail')
+                        img.on('click', lambda s=img.source: open_big(s))
                 ui.markdown(user_input).classes('pd-markdown user-message')
                 self._scroll_to_bottom()
 
