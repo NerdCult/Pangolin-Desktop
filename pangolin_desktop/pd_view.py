@@ -9,7 +9,6 @@ def run_pangolin_desktop(
         app_manager: PangolinManager | None = None,
         native: bool = True,
         auto_open_browser: bool = False,
-        fullscreen: bool = True,
         local_only: bool = True, 
         reconnect_timeout: int = 30,
         port: int = 8080,
@@ -19,7 +18,6 @@ def run_pangolin_desktop(
     The rest of the params are passed to nicegui.ui.run()
     native -> native
     auto_open_browser -> show
-    fullscreen -> fullscreen
     local_only -> sets host to 127.0.0.1 else 0.0.0.0
     reconnect_timeout -> reconnect_timeout
     port -> port
@@ -36,5 +34,4 @@ def run_pangolin_desktop(
         host='127.0.0.1' if local_only else '0.0.0.0',
         port=port,
         show=auto_open_browser,
-        fullscreen=fullscreen,
         **kwargs)
