@@ -8,9 +8,8 @@ version = '0.1.0b1'
 description = 'AI Agentic desktop app using the pangolin-agent library'
 requires-python = '>=3.14'
 dependencies = [
-    'pangolin-app-core'
-    'nicegui >= 1.4',
-    'pywebview >= 6.2',
+    'pangolin-app-core',
+    'nicegui >= 1.4'
 ]
 
 
