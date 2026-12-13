@@ -2,8 +2,8 @@
 
 from nicegui import ui
 from pathlib import Path
-from ..core.interfaces.app_manager import AppManager
-from ..core.types.config import Config
+from pangolin_app_core.core.interfaces.app_manager import AppManager
+from pangolin_app_core.core.types.config import Config
 from .api_settings_form import ApiSettingsForm
 from .memory_settings_form import MemorySettingsForm
 from .skills_settings_form import SkillsSettingsForm

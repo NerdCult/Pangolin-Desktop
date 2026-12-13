@@ -2,8 +2,8 @@
 
 import re
 from nicegui import ui
-from ..core.interfaces.app_manager import AppManager
-from ..core.types.config import Config
+from pangolin_app_core.core.interfaces.app_manager import AppManager
+from pangolin_app_core.core.types.config import Config
 
 class ApiSettingsForm():
     def __init__(self, app_manager: AppManager, config: Config, rebuild: callable):

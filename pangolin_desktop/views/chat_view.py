@@ -7,13 +7,13 @@ import io, base64, asyncio
 from threading import Event
 from pathlib import Path
 from datetime import datetime
-from ..core.interfaces.app_manager import AppManager
-from ..core.interfaces.desktop_guardrail import DesktopGuardrail
-from ..core.types.config import Config
+from pangolin_app_core.core.interfaces.app_manager import AppManager
+from pangolin_app_core.core.types.config import Config
 from pangolin_agent.messages import AgentMessage, ChatRecord
 from pangolin_agent.core.interfaces import AgentRuntime
 from pangolin_agent.core.exceptions import PangolinError
 from pangolin_agent.messages import user_record, Part
+from pangolin_desktop.guardrail.desktop_guardrail import DesktopGuardrail
 from .settings_view import SettingsView
 from .confirm_dialog import ConfirmDialog
 

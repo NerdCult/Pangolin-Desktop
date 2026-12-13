@@ -1,9 +1,8 @@
 # Copyright (c) 2026 Gene B. Denney. All Rights Reserved.
 
 from threading import Event
-from nicegui import ui
 import asyncio
-from ..core.interfaces.desktop_guardrail import DesktopGuardrail
+from  pangolin_desktop.guardrail.desktop_guardrail import DesktopGuardrail
 from pangolin_agent.core.types import GuardrailEventResponse
 from pangolin_agent.utils import ensure_async
 
