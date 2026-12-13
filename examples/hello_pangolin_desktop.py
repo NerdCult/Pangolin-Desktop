@@ -16,7 +16,7 @@ def run() -> None:
     # app_manager.toolbox_registry.register_manager('my toolbox', MyToolbox)
 
     '''
-    3 options are available in the built in Key Registry (string, env var, file)
+    3 options are available in the built-in Key Registry (string, environment variable, file)
     the default key registry automatically registers 'no key', 'string', 'no_key' for local endpoints that don't require a real key but need a placeholder
     '''
     '''
@@ -39,6 +39,12 @@ def run() -> None:
     _ = ChatView(app_manager=app_manager, dark_mode=True)
 
     ui.run(native=True, title="Pangolin Desktop")
+    ''' optional settings
+    reconnect_timeout=30,
+    host='0.0.0.0',
+    port=8080,
+    show=False)
+    '''
 
 if __name__ in {"__main__", "__mp_main__"}:
     run()

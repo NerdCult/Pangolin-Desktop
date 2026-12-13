@@ -125,6 +125,7 @@ pre code {
     align-self: flex-end;
     width: 10rem;
     height: 10rem;
+    min-height: 10rem;
     object-fit: scale-down;
 }
 

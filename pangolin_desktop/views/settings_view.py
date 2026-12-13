@@ -30,13 +30,14 @@ class SettingsView():
         '''
         self.dialog.clear()
         with self.dialog:
-            self._build_agent_config_tab()
-
-            with ui.row().classes('justify-end w-full mt-4'):
-                    ui.button('Load', on_click=self.present_config_files).props('flat').classes('pd-button') 
-                    ui.button('Save', on_click=self.save_button_handler).props('flat').classes('pd-button') 
-                    ui.button('Apply', on_click=self.apply).props('flat').classes('pd-button') 
-                    ui.button('Close', on_click=self.dialog.close).props('flat').classes('pd-button') 
+            with ui.column():
+                self._build_agent_config_tab()
+    
+                with ui.row().classes('justify-end w-full mt-4'):
+                        ui.button('Load', on_click=self.present_config_files).props('flat').classes('pd-button') 
+                        ui.button('Save', on_click=self.save_button_handler).props('flat').classes('pd-button') 
+                        ui.button('Apply', on_click=self.apply).props('flat').classes('pd-button') 
+                        ui.button('Close', on_click=self.dialog.close).props('flat').classes('pd-button') 
 
         self._config_tabs.set_value(self._config_tabs_selection)
         self._config_tabs.on_value_change(self._set_config_tabs_selection)

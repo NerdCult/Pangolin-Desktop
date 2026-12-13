@@ -250,8 +250,8 @@ class ChatView:
             for part in attachment_parts:
                 chat_record.content.insert(0, part)
 
-            self._send_handler(chat_record)
             self._file_add.set_visibility(False)
+            await self._send_handler(chat_record)
 
     def _on_stop(self):
         '''
@@ -377,10 +377,10 @@ class ChatView:
         stop: Event = Event()
         done: Event = Event()
 
-        def on_send(record: ChatRecord):
+        async def on_send(record: ChatRecord):
              stop.clear()
              done.clear()
-             _ = asyncio.create_task(self._session.handle_user_message_to_queue(record, self._queue, stop, done))
+             await self._session.handle_user_message_to_queue(record, self._queue, stop, done)
 
         def on_interupt():
             stop.set()
