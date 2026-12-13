@@ -45,7 +45,10 @@ class ChatView:
             ''')
         self.settings_dialog = SettingsView(app_manager, self.load_config)
         self._config: Config | None = None
-        with ui.column().classes('chat-main-column'):
+        
+        with ui.image(Path(__file__).parent.joinpath('background.jpg')).classes('chat-main-column').props('fit=contain'):
+            self._chat_column = ui.column().classes('chat-main-column')
+        with self._chat_column:
             self._header = ui.row().classes('chat-header-row')
             with self._header:
                 self.settings_button = ui.button("⚙️", on_click=self.settings_dialog.open).classes('pd-button')

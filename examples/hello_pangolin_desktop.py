@@ -1,11 +1,14 @@
 # Copyright (c) 2026 Gene B. Denney. All Rights Reserved.
 
-import os
-from nicegui import ui
-from pangolin_desktop.views.chat_view import ChatView
-from pangolin_desktop.app_managers.pangolin_manager import PangolinManager
+from pangolin_desktop.pd_view import run_pangolin_desktop
+from pangolin_app_core.app_managers.pangolin_manager import PangolinManager
+from pangolin_desktop.guardrail.confirm_tool_guardrail import ConfirmToolGuardrail
 
 def run() -> None:
+    '''
+    create the App Manger instance to be able to set your own components and keys.
+    run_pangolin_desktop can be called with no app_manager if you do not want to set you're own components or keys
+    '''
     app_manager = PangolinManager()
     '''
     register your own implemenations of Pangolin Agent components.
@@ -35,16 +38,13 @@ def run() -> None:
     '''
     # app_manager.key_registry.register_key('gemini', 'file', './gemini')
 
-    # create the view (alternatively create your own view that interacts with the AppManager Protocol)
-    _ = ChatView(app_manager=app_manager, dark_mode=True)
+    # add this guardrail to have the option to require tool use confirmation for a user set list of tools
+    app_manager.guardrail_registry.register_manager('confirm tool use', ConfirmToolGuardrail)
 
-    ui.run(native=True, title="Pangolin Desktop")
-    ''' optional settings
-    reconnect_timeout=30,
-    host='0.0.0.0',
-    port=8080,
-    show=False)
     '''
+    launch the Pangolin Desktop Application or create your own view that attaches to the app manager
+    '''
+    run_pangolin_desktop(app_manager=app_manager)
 
 if __name__ in {"__main__", "__mp_main__"}:
     run()
