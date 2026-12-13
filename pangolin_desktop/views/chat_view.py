@@ -45,9 +45,11 @@ class ChatView:
             ''')
         self.settings_dialog = SettingsView(app_manager, self.load_config)
         self._config: Config | None = None
-        
+
         with ui.image(Path(__file__).parent.joinpath('background.jpg')).classes('background-image').props('fit=contain'):
             self._chat_column = ui.column().classes('chat-main-column')
+            self._spinner = ui.spinner(type='hourglass', color='red', size='10em').classes('absolute-center')
+            self._spinner.set_visibility(False)
         with self._chat_column:
             self._header = ui.row().classes('chat-header-row')
             with self._header:
@@ -137,6 +139,10 @@ class ChatView:
         ui.timer(0.1, poll) # yield enough delay in timer to make sure the web sockets and other event loop events can keep the app alive
         
         self.settings_dialog.open()
+
+    def _show_spinner(self, show = True):
+        with self._chat_column:
+            self._spinner.set_visibility(show)
 
     def _get_session_summary(self):
         '''
@@ -269,7 +275,8 @@ class ChatView:
         create the runtime session
         update the chat
         connect to the session and assign the event handlers
-        '''        
+        '''
+        ui.timer(0, lambda: self._show_spinner(), once=True)
         self._main_loop = asyncio.get_running_loop()
         self._config = config
 
@@ -282,6 +289,8 @@ class ChatView:
                 self._session.guardrail.set_event_handler(self._guardrail_handler)
             self._reload_chat()
             self._wire_session()
+            with self._chat_column:
+                ui.timer(0, lambda: self._show_spinner(False), once=True)
 
         self._main_loop.create_task(update())
 
