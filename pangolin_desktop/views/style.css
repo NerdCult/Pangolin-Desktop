@@ -56,15 +56,33 @@ pre code {
 }
 
 .pd-button:active {
-    transform: translateY(1px)
+    transform: translateY(1px);
+}
+
+.send-button::after {
+    content: 'send';
+}
+
+.stop-button::after {
+    content: '⏹️';
+}
+
+.settings-button::after {
+    content: '⚙️';
 }
 
 .attachment-button {
     white-space: nowrap;
-    padding: 0.2rem 0.2rem;
+    padding: 0;
+    width: 1rem;
     font-size: 0.875rem;
     border-radius: 0.375rem;
     transition: background-color 0.2s, transform 0.1s;
+}
+
+.extras-buttons-stack {
+    gap: 0;
+    margin: 0;
 }
 
 .chat-input-row {
@@ -117,8 +135,10 @@ pre code {
 
 .user-message {
     align-self: flex-end;
-    background-color: #064e3b;
+    background-color: #374151;
+    /* background-color: #064e3b; */
     color:white;
+    border: 0.25rem solid  #064e3b;
     user-select: text;
 }
 
@@ -141,8 +161,10 @@ pre code {
 }
 
 .assistant-message {
-    align-self: flex-start;
-    background-color: #1e3a8a;
+    align-self: flex-start;    
+    background-color: #374151;
+    /* background-color: #1e3a8a; */
+    border: 0.25rem solid  #4567c7;
     color: white;
     user-select: text;
 }
@@ -155,7 +177,9 @@ pre code {
 
 .tool-call-message {
     align-self: flex-start;
-    background-color: #854d0e;
+    background-color: #374151;
+    /* background-color: #854d0e; */
+    border: 0.25rem solid #d7cd09;
     color: white;
 }
 

@@ -17,18 +17,20 @@ class ToolboxSettingsForm():
                 self._config.toolbox_name = value.value
                 rebuild()
 
+            params, doc_str = self._app_manager.toolbox_init_args(self._config.toolbox_name)
+
             if self._config.toolbox_name not in self._app_manager.available_toolboxes():
                 first = self._app_manager.available_toolboxes()[0]
                 ui.notification(f'{self._config.toolbox_name} not in available toolboxes selecting {first}')
                 self._config.toolbox_name = first
 
-            ui.select(options=self._app_manager.available_toolboxes(), label='toolbox', value= self._config.toolbox_name, clearable=False).classes('param-input').on_value_change(toolbox_changed)
+            ui.select(options=self._app_manager.available_toolboxes(), label='toolbox', value= self._config.toolbox_name, clearable=False).classes('param-input').on_value_change(toolbox_changed).tooltip(doc_str)
             
     #### dynamically create inputs for params ####
             def update_args(name, value):
                 self._config.toolbox_args[name] = value
 
-            for param in self._app_manager.toolbox_init_args(self._config.toolbox_name):
+            for param in params:
                 name = param[0]
                 if name not in self._config.toolbox_args.keys():
                     default = param[1] or ''

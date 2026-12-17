@@ -16,20 +16,20 @@ class SkillsSettingsForm():
             def skill_changed(value):
                 self._config.skill_manager_name = value.value
                 rebuild()
-
+            params, doc_str = self._app_manager.skills_init_args(self._config.skill_manager_name)
             if self._config.skill_manager_name not in self._app_manager.available_skills_managers():
                 first = self._app_manager.available_skills_managers()[0]
                 ui.notification(f'{self._config.skill_manager_name} not in available skill managers {first}')
                 self._config.skill_manager_name = first
                 
                 
-            ui.select(options=self._app_manager.available_skills_managers(), label='skill manager', value= self._config.skill_manager_name, clearable=False).classes('param-input').on_value_change(skill_changed)
+            ui.select(options=self._app_manager.available_skills_managers(), label='skill manager', value= self._config.skill_manager_name, clearable=False).classes('param-input').on_value_change(skill_changed).tooltip(doc_str)
             
     #### dynamically create inputs for params ####
             def update_args(name, value):
                 self._config.skill_manager_args[name] = value
 
-            for param in self._app_manager.skills_init_args(self._config.skill_manager_name):
+            for param in params:
                 name = param[0]
                 if name not in self._config.skill_manager_args.keys():
                     default = param[1] or ''

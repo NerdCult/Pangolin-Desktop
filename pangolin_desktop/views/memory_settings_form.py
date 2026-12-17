@@ -17,18 +17,20 @@ class MemorySettingsForm():
                 self._config.memory_manager_name = value.value
                 rebuild()
 
+            params, doc_str = self._app_manager.memory_init_args(self._config.memory_manager_name)
+
             if self._config.memory_manager_name not in self._app_manager.available_memory_managers():
                 first = self._app_manager.available_memory_managers()[0]
                 ui.notification(f'{self._config.memory_manager_name} not in available memory managers selecting {first}')
                 self._config.memory_manager_name = first
                 
-            ui.select(options=self._app_manager.available_memory_managers(), label='memory manager', value= self._config.memory_manager_name, clearable=False).classes('param-input').on_value_change(memory_changed)
+            ui.select(options=self._app_manager.available_memory_managers(), label='memory manager', value= self._config.memory_manager_name, clearable=False).classes('param-input').on_value_change(memory_changed).tooltip(doc_str)
             
     #### dynamically create inputs for params ####
             def update_args(name, value):
                 self._config.memory_manager_args[name] = value
 
-            for param in self._app_manager.memory_init_args(self._config.memory_manager_name):
+            for param in params:
                 name = param[0]
                 if name not in self._config.memory_manager_args.keys():
                     default = param[1]

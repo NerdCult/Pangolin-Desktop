@@ -17,18 +17,20 @@ class GuardrailSettingsForm():
                 self._config.guardrail_name = value.value
                 rebuild()
 
+            params, doc_str = self._app_manager.guardrail_init_args(self._config.guardrail_name)
+
             if self._config.guardrail_name not in self._app_manager.available_guardrails():
                 first = self._app_manager.available_guardrails()[0]
                 ui.notification(f'{self._config.guardrail_name} not in available guardrails selecting {first}')
                 self._config.guardrail_name = first
 
-            ui.select(options=self._app_manager.available_guardrails(), label='guardrail', value= self._config.guardrail_name, clearable=False).classes('param-input').on_value_change(guardrail_changed)
+            ui.select(options=self._app_manager.available_guardrails(), label='guardrail', value= self._config.guardrail_name, clearable=False).classes('param-input').on_value_change(guardrail_changed).tooltip(doc_str)
             
     #### dynamically create inputs for params ####
             def update_args(name, value):
                 self._config.guardrail_args[name] = value
 
-            for param in self._app_manager.guardrail_init_args(self._config.guardrail_name):
+            for param in params:
                 name = param[0]
                 if name not in self._config.guardrail_args.keys():
                     default = param[1] or ''

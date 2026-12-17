@@ -23,17 +23,14 @@ class ChatView:
     def __init__(
             self, 
             app_manager: AppManager, 
-            style_file: Path = Path(__file__).parent.joinpath('style.css'), 
+            style_file: Path = Path.cwd().joinpath('style.css'), 
             dark_mode: bool = True) -> None:
-        if not style_file.exists:
-            raise PangolinError('style sheet file not found')
+        if not style_file.exists():
+            Path(__file__).parent.joinpath('style.css').copy(style_file)
 
-        with open(style_file) as f:
-            style = f.read()
         ui.dark_mode(dark_mode)
+        ui.add_css(style_file)
         ui.add_body_html('''
-            <style> \n''' + style + '''\n                         
-            </style>
             <script>
             document.addEventListener('keydown', (e) => {
                 if (e.ctrlKey && e.key === 'Enter') {
@@ -53,7 +50,7 @@ class ChatView:
         with self._chat_column:
             self._header = ui.row().classes('chat-header-row')
             with self._header:
-                self.settings_button = ui.button("⚙️", on_click=self.settings_dialog.open).classes('pd-button')
+                self.settings_button = ui.button(None, on_click=self.settings_dialog.open).classes('pd-button settings-button').props('flat')
                 self._session_summary_label = ui.label(self._get_session_summary() if self._config else 'session not set')
 
             # Chat area - expands to fill remaining space
@@ -78,12 +75,13 @@ class ChatView:
                 self._file_add = ui.upload(on_upload=_on_file_uploaded, label='pick a file').on('removed', _on_removed, js_handler='(files) => emit(files.map(f => f.name))')
                 self._file_add.set_visibility(False)
             with ui.row().classes('chat-input-row'):
-
-                self._attachment_btn = ui.button(text='🔼', on_click=self._on_add_attachment).classes('attachment-button').props('flat')
+                self._attachment_btn = ui.button(None, on_click=self._on_add_attachment).classes('attachment-button').props('flat')
+                ui.button(None).classes('sts-button').props('flat')
                 self.input_box = ui.textarea(placeholder="Type your message (send with ctrl+enter or the send button)").props('autogrow input-style="max-height: 100px"').classes('chat-input-text-area')
-                self.send_btn = ui.button('send', on_click=self._on_send).classes('pd-button')
+                self.send_btn = ui.button(None, on_click=self._on_send).classes('pd-button send-button').props('flat')
                 self.send_btn.props('id=send-btn')
-                self.stop_btn = ui.button('stop', on_click=self._on_stop, color='red').classes('pd-button')
+                self.stop_btn = ui.button(None, on_click=self._on_stop).classes('pd-button stop-button').props('flat')
+                self.stop_btn.set_visibility(False)
                 
 
         self.auto_collapse_accordian = True
@@ -201,7 +199,7 @@ class ChatView:
             ui.run_javascript("document.querySelector('.chat-scroll-container').scrollTop = document.querySelector('.chat-scroll-container').scrollHeight")
 
     def _on_add_attachment(self):
-        self._attachment_btn.text = '🔼' if self._file_add.visible else '🔽'
+        self._attachment_btn.classes(toggle='active')
         self._file_add.set_visibility(not self._file_add.visible)
 
     async def _process_attachments(self):
@@ -260,7 +258,9 @@ class ChatView:
                 chat_record.content.insert(0, part)
 
             self._file_add.set_visibility(False)
+            self.stop_btn.set_visibility(True)
             await self._send_handler(chat_record)
+            self.stop_btn.set_visibility(False)
 
     def _on_stop(self):
         '''

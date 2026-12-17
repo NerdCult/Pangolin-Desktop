@@ -8,6 +8,11 @@ from pangolin_agent.utils import ensure_async
 
 class ConfirmToolGuardrail(DesktopGuardrail):
     def __init__(self, tools_to_confirm: list[str] = ['create_tool', 'delete_file', 'run_sh', 'write_file']):
+        '''
+        tools_to_confirm: list of tool names that require confirmation to execute
+        requires set_event_handler be called and passed a callable handler that can approve or reject the tools call.
+        handler method signature handler(event_message: pangolin_agent.GuardrailEvent, on_yes: callable, on_no: callable)
+        '''
         self._event_handler = None
         self._tools_to_confirm = tools_to_confirm
 
@@ -16,7 +21,7 @@ class ConfirmToolGuardrail(DesktopGuardrail):
 
     async def handle_guardrail_event(self, event):
         if not self._event_handler:
-            return GuardrailEventResponse(event_type='approve')
+            return GuardrailEventResponse(event_type='deny', reason='No event handler was set in application guardrail, so approval could not be requested')
         
         tools_to_confirm = None
         if event.chat_record.tool_calls and len(event.chat_record.tool_calls) > 0:

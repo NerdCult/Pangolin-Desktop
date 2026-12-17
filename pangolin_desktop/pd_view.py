@@ -4,6 +4,7 @@ from nicegui import ui
 from pathlib import Path
 from .views.chat_view import ChatView
 from pangolin_app_core.app_managers.pangolin_manager import PangolinManager
+from .guardrail.confirm_tool_guardrail import ConfirmToolGuardrail
 
 def run_pangolin_desktop(
         app_manager: PangolinManager | None = None,
@@ -23,7 +24,7 @@ def run_pangolin_desktop(
     port -> port
     kwargs passes through other options
     '''
-    
+    app_manager.guardrail_registry.register_manager('tool approval', ConfirmToolGuardrail)
     _ = ChatView(app_manager if app_manager else PangolinManager())
 
     ui.run(
