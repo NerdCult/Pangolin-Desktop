@@ -18,7 +18,6 @@ from .settings_view import SettingsView
 from .confirm_dialog import ConfirmDialog
 
 class ChatView:
-    """Minimal stub implementation of DesktopView."""
 
     def __init__(
             self, 
@@ -27,6 +26,10 @@ class ChatView:
             dark_mode: bool = True) -> None:
         if not style_file.exists():
             Path(__file__).parent.joinpath('style.css').copy(style_file)
+        if not Path.cwd().joinpath('background.jpg').exists():
+            Path(__file__).parent.joinpath('background.jpg').copy(Path.cwd().joinpath('background.jpg'))
+        if not Path.cwd().joinpath('icon.ico').exists():
+            Path(__file__).parent.joinpath('icon.ico').copy(Path.cwd().joinpath('icon.ico'))
 
         ui.dark_mode(dark_mode)
         ui.add_css(style_file)
@@ -40,17 +43,16 @@ class ChatView:
             });
             </script>
             ''')
-        self.settings_dialog = SettingsView(app_manager, self.load_config)
         self._config: Config | None = None
 
-        with ui.image(Path(__file__).parent.joinpath('background.jpg')).classes('background-image').props('fit=contain'):
+        with ui.image(Path('./background.jpg')).classes('background-image').props('fit=contain'):
             self._chat_column = ui.column().classes('chat-main-column')
             self._spinner = ui.spinner(type='hourglass', color='red', size='10em').classes('absolute-center')
             self._spinner.set_visibility(False)
         with self._chat_column:
             self._header = ui.row().classes('chat-header-row')
             with self._header:
-                self.settings_button = ui.button(None, on_click=self.settings_dialog.open).classes('pd-button settings-button').props('flat')
+                self.settings_button = ui.button(None, on_click=self._open_settings).classes('pd-button settings-button').props('flat')
                 self._session_summary_label = ui.label(self._get_session_summary() if self._config else 'session not set')
 
             # Chat area - expands to fill remaining space
@@ -84,6 +86,7 @@ class ChatView:
                 self.stop_btn.set_visibility(False)
                 
 
+        self.settings_dialog = SettingsView(app_manager, self.load_config)
         self.auto_collapse_accordian = True
         self.auto_scroll = True
         self.show_thinking = True
@@ -135,7 +138,10 @@ class ChatView:
             return False
             
         ui.timer(0.1, poll) # yield enough delay in timer to make sure the web sockets and other event loop events can keep the app alive
-        
+
+        self._open_settings()
+
+    def _open_settings(self):
         self.settings_dialog.open()
 
     def _show_spinner(self, show = True):

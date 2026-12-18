@@ -29,7 +29,7 @@ def run_pangolin_desktop(
 
     ui.run(
         title="Pangolin Desktop",
-        favicon=Path(__file__).parent.joinpath('icon.ico'),
+        favicon=Path('./icon.ico'),
         native=native, 
         reconnect_timeout=reconnect_timeout,
         host='127.0.0.1' if local_only else '0.0.0.0',
