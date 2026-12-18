@@ -21,18 +21,17 @@ class ChatView:
 
     def __init__(
             self, 
-            app_manager: AppManager, 
-            style_file: Path = Path.cwd().joinpath('style.css'), 
+            app_manager: AppManager,  
             dark_mode: bool = True) -> None:
-        if not style_file.exists():
-            Path(__file__).parent.joinpath('style.css').copy(style_file)
-        if not Path.cwd().joinpath('background.jpg').exists():
-            Path(__file__).parent.joinpath('background.jpg').copy(Path.cwd().joinpath('background.jpg'))
-        if not Path.cwd().joinpath('icon.ico').exists():
-            Path(__file__).parent.joinpath('icon.ico').copy(Path.cwd().joinpath('icon.ico'))
+        if not Path('./style.css').exists():
+            Path(__file__).parent.joinpath('style.css').copy(Path('./style.css'))
+        if not Path('./background.jpg').exists():
+            Path(__file__).parent.joinpath('background.jpg').copy(Path('./background.jpg'))
+        if not Path('./icon.ico').exists():
+            Path(__file__).parent.joinpath('icon.ico').copy(Path('./icon.ico'))
 
         ui.dark_mode(dark_mode)
-        ui.add_css(style_file)
+        ui.add_css(Path('./style.css'))
         ui.add_body_html('''
             <script>
             document.addEventListener('keydown', (e) => {
@@ -46,20 +45,21 @@ class ChatView:
         self._config: Config | None = None
 
         with ui.image(Path('./background.jpg')).classes('background-image').props('fit=contain'):
-            self._chat_column = ui.column().classes('chat-main-column')
-            self._spinner = ui.spinner(type='hourglass', color='red', size='10em').classes('absolute-center')
+            self._main_column = ui.column().classes('main-column')
+            self._spinner = ui.spinner(type='hourglass', color='blue', size='10em').classes('absolute-center')
             self._spinner.set_visibility(False)
-        with self._chat_column:
+        with self._main_column:
             self._header = ui.row().classes('chat-header-row')
             with self._header:
                 self.settings_button = ui.button(None, on_click=self._open_settings).classes('pd-button settings-button').props('flat')
                 self._session_summary_label = ui.label(self._get_session_summary() if self._config else 'session not set')
 
             # Chat area - expands to fill remaining space
-            self.chat_column = ui.column().classes("chat-column chat-scroll-container")
+            self._chat_column = ui.column().classes("chat-column chat-scroll-container")
 
             # Input row - stays at bottom, doesn't shrink
-            with ui.row().classes('chat-input-row'):
+            self._upload_row = ui.row().classes('upload-row')
+            with self._upload_row:
                 async def _on_file_uploaded(event):
                     file_type = event.file.name.split('.')[-1].lower()
                     if file_type in ['jpg', 'jpeg', 'png']:
@@ -75,7 +75,8 @@ class ChatView:
                             ui.notification(f'{filename} removed from attachments')
 
                 self._file_add = ui.upload(on_upload=_on_file_uploaded, label='pick a file').on('removed', _on_removed, js_handler='(files) => emit(files.map(f => f.name))')
-                self._file_add.set_visibility(False)
+            self._file_add.set_visibility(False)
+            self._upload_row.set_visibility(False)
             with ui.row().classes('chat-input-row'):
                 self._attachment_btn = ui.button(None, on_click=self._on_add_attachment).classes('attachment-button').props('flat')
                 ui.button(None).classes('sts-button').props('flat')
@@ -145,7 +146,7 @@ class ChatView:
         self.settings_dialog.open()
 
     def _show_spinner(self, show = True):
-        with self._chat_column:
+        with self._main_column:
             self._spinner.set_visibility(show)
 
     def _get_session_summary(self):
@@ -159,11 +160,11 @@ class ChatView:
         clear the chat column
         fetch and display the chat history from the current session
         '''
-        self.chat_column.clear()
+        self._chat_column.clear()
         if not self._session:
             return
         history = self._session.memory_manager.get_history()
-        with self.chat_column:
+        with self._chat_column:
             for cr in history:
                if cr.role == 'assistant' and cr.content:
                    for part in cr.content:
@@ -207,6 +208,7 @@ class ChatView:
     def _on_add_attachment(self):
         self._attachment_btn.classes(toggle='active')
         self._file_add.set_visibility(not self._file_add.visible)
+        self._upload_row.set_visibility(not self._upload_row.visible)
 
     async def _process_attachments(self):
         if self._current_attachments:
@@ -245,7 +247,7 @@ class ChatView:
             
             self.input_box.value = ''
 
-            with self.chat_column:
+            with self._chat_column:
                 for part in attachment_parts:
                     if part.extra and 'file_name' in part.extra.keys():
                         def open_big(src: str):
@@ -295,7 +297,7 @@ class ChatView:
                 self._session.guardrail.set_event_handler(self._guardrail_handler)
             self._reload_chat()
             self._wire_session()
-            with self._chat_column:
+            with self._main_column:
                 ui.timer(0, lambda: self._show_spinner(False), once=True)
 
         self._main_loop.create_task(update())
@@ -315,7 +317,7 @@ class ChatView:
                         self._accordian.close()
                     self._accordian = None
                 self._current_behavior = 'tool_calls'
-                with self.chat_column:
+                with self._chat_column:
                     self._accordian = ui.expansion('tool call') # create collapsable element for the tool calls
                     self._accordian.open()
                     with self._accordian:
@@ -331,7 +333,7 @@ class ChatView:
                         self._accordian.close()
                     self._accordian = None
                 self._current_behavior = 'thinking'
-                with self.chat_column:
+                with self._chat_column:
                     self._accordian = ui.expansion('thinking') #create a new expansion for thinking output
                     self._accordian.open()
                     with self._accordian:
@@ -344,14 +346,14 @@ class ChatView:
                     self._accordian.close()
                 self._accordian = None
             self._current_behavior = 'replying'
-            with self.chat_column:
+            with self._chat_column:
                 self._current_markdown = ui.markdown('').classes('pd-markdown assistant-message')
                 self._current_content = ''
 
         if message.behavior == 'error':
             if self._current_behavior != 'error':
                 self._current_behavior = 'error'
-                with self.chat_column:
+                with self._chat_column:
                     self._current_markdown = ui.markdown('').classes('pd-markdown error-message')
                     self._current_content = ''
 
@@ -369,7 +371,7 @@ class ChatView:
         self._interrupt_cb = handler
 
     def _show_gr_dialog(self, event_message: str, on_yes: callable, on_no: callable):
-        with self.chat_column:
+        with self._chat_column:
             cd = ConfirmDialog(event_message, on_yes=on_yes, on_no=on_no)
             cd.open()
 
