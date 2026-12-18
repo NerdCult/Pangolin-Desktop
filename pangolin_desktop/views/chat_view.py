@@ -29,7 +29,8 @@ class ChatView:
             Path(__file__).parent.joinpath('background.jpg').copy(Path('./background.jpg'))
         if not Path('./icon.ico').exists():
             Path(__file__).parent.joinpath('icon.ico').copy(Path('./icon.ico'))
-
+        
+        ui.query('.nicegui-content').classes('nicegui-reset')
         ui.dark_mode(dark_mode)
         ui.add_css(Path('./style.css'))
         ui.add_body_html('''
@@ -44,7 +45,7 @@ class ChatView:
             ''')
         self._config: Config | None = None
 
-        with ui.image(Path('./background.jpg')).classes('background-image').props('fit=contain'):
+        with ui.image(Path('./background.jpg')).classes('background-image p-0').props('fit=contain'):
             self._main_column = ui.column().classes('main-column')
             self._spinner = ui.spinner(type='hourglass', color='blue', size='10em').classes('absolute-center')
             self._spinner.set_visibility(False)
