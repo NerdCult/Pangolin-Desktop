@@ -77,7 +77,12 @@ class ChatView:
                 self._file_add = ui.upload(on_upload=_on_file_uploaded, label='pick a file').on('removed', _on_removed, js_handler='(files) => emit(files.map(f => f.name))').props('id=file-add')
             with ui.row().classes('chat-input-row'):
                 self._attachment_btn = ui.button(None, on_click=self._toggle_show_upload).classes('attachment-button').props('flat').props('id=attachment-btn')
-                ui.button(None).classes('sts-button').props('flat')
+                async def start_stt():
+                    try:
+                        ui.run_javascript('startStt()')
+                    except Exception as e:
+                        ui.notify(f'STT failed: {e}', type='negative')
+                ui.button(None, on_click=start_stt).classes('sts-button').props('flat')
                 self.input_box = ui.textarea(placeholder="Type your message (send with ctrl+enter or the send button)").props('autogrow input-style="max-height: 100px"').classes('chat-input-text-area').props('id=input-box')
                 self.send_btn = ui.button(None, on_click=self._on_send).classes('pd-button send-button').props('flat').props('id=send-btn')
                 self.stop_btn = ui.button(None, on_click=self._on_stop).classes('pd-button stop-button').props('flat').props('id=stop-btn')
