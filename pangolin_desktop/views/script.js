@@ -7,67 +7,73 @@ document.addEventListener('keydown', (e) => {
 });
 
 window.startStt = function () {
-    console.log('startStt called');
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-        console.log('Speech recognition not supported');
         alert('Speech recognition not supported in this browser');
         return 'not supported';
     }
 
     const recognition = new SpeechRecognition();
-    recognition.continuous = false;
-    recognition.interimResults = false;
+    recognition.continuous = true;
+    recognition.interimResults = true; // <-- shows text as you speak
     recognition.lang = 'en-US';
 
+    let sendTimer = null;
+    let committedText = ''; // finalized chunks
+
     recognition.onresult = (e) => {
-        console.log('onresult fired');
-        const transcript = e.results[0][0].transcript;
-        console.log('Transcript:', transcript);
+        let interimTranscript = '';
+        let finalTranscript = '';
+
+        for (let i = e.resultIndex; i < e.results.length; ++i) {
+            const transcript = e.results[i][0].transcript;
+            if (e.results[i].isFinal) {
+                finalTranscript += transcript + ' ';
+            } else {
+                interimTranscript += transcript;
+            }
+        }
+
+        // Commit any new final text
+        if (finalTranscript.trim() !== '') {
+            committedText = (committedText ? committedText + ' ' : '') + finalTranscript.trim();
+        }
 
         let inputBox = document.getElementById('input-box');
-
         if (!inputBox) {
-            // NiceGUI often wraps the textarea in a div with the class
             const wrapper = document.querySelector('.chat-input-text-area');
-            if (wrapper) {
-                inputBox = wrapper.querySelector('textarea');
-            }
+            if (wrapper) inputBox = wrapper.querySelector('textarea');
         }
+        if (!inputBox) inputBox = document.querySelector('textarea');
 
-        // Last resort: any textarea on the page
-        if (!inputBox) {
-            inputBox = document.querySelector('textarea');
-        }
-        
         if (inputBox) {
-            inputBox.value = transcript;
-            // This tells NiceGUI the value changed so it updates the UI (and Python state)
-            inputBox.dispatchEvent(new Event('input', { bubbles: true })); 
-            const stopBtn = document.getElementById('stop-btn');
-            if (stopBtn) {
-                stopBtn.click();
-            }
-            const sendBtn = document.getElementById('send-btn');
-            if (sendBtn) {
-                sendBtn.click();
-            }
-            console.log('Value set and input event dispatched');
-        } else {
-            console.log('inputBox NOT found — check the element ID in DevTools');
+            // Show committed + live interim text
+            const displayText = committedText + (interimTranscript ? ' ' + interimTranscript : '');
+            inputBox.value = displayText;
+            inputBox.dispatchEvent(new Event('input', { bubbles: true }));
         }
 
-        recognition.stop();
+        // Restart the silence timer on any speech activity
+        if (sendTimer) clearTimeout(sendTimer);
+        sendTimer = setTimeout(() => {
+            committedText = '';
+            const stopBtn = document.getElementById('stop-btn');
+            if (stopBtn) stopBtn.click();
+            const sendBtn = document.getElementById('send-btn');
+            if (sendBtn) sendBtn.click();
+
+            sendTimer = null;
+        }, 3000); // tweak this to your patience level
     };
 
     recognition.onerror = (e) => {
         console.log('STT error:', e.error);
-        alert('STT error: ' + e.error);
-        recognition.stop();
     };
 
     recognition.onend = () => {
-        console.log('recognition ended');
+        setTimeout(() => {
+            try { recognition.start(); } catch (err) { }
+        }, 300);
     };
 
     recognition.start();
