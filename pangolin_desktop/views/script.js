@@ -9,7 +9,7 @@ document.addEventListener('keydown', (e) => {
 window.startStt = function () {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-        alert('Speech recognition not supported in this browser');
+        alert('Speech recognition not supported in this browser. (Possible this connection is not using https.');
         return 'not supported';
     }
 
@@ -59,8 +59,11 @@ window.startStt = function () {
             committedText = '';
             const stopBtn = document.getElementById('stop-btn');
             if (stopBtn) stopBtn.click();
-            const sendBtn = document.getElementById('send-btn');
-            if (sendBtn) sendBtn.click();
+            setTimeout(() => {
+                const sendBtn = document.getElementById('send-btn');
+                if (sendBtn) sendBtn.click();
+
+            }, 500)
 
             sendTimer = null;
         }, 3000); // tweak this to your patience level
