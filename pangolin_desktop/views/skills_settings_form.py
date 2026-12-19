@@ -9,7 +9,7 @@ class SkillsSettingsForm():
     def __init__(self, app_manager: AppManager, config: Config, rebuild: callable):
         self._app_manager = app_manager
         self._config = config
-        self._column = ui.column().classes('settings-column')
+        self._column = ui.column().classes('settings-column').props('id=skill-settings-column')
 
         with self._column:
     #### skill manager selection
@@ -23,7 +23,7 @@ class SkillsSettingsForm():
                 self._config.skill_manager_name = first
                 
                 
-            ui.select(options=self._app_manager.available_skills_managers(), label='skill manager', value= self._config.skill_manager_name, clearable=False).classes('param-input').on_value_change(skill_changed).tooltip(doc_str)
+            ui.select(options=self._app_manager.available_skills_managers(), label='skill manager', value= self._config.skill_manager_name, clearable=False).classes('param-input').on_value_change(skill_changed).tooltip(doc_str).props('id=skill-select')
             
     #### dynamically create inputs for params ####
             def update_args(name, value):

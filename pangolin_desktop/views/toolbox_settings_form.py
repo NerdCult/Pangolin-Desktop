@@ -9,7 +9,7 @@ class ToolboxSettingsForm():
     def __init__(self, app_manager: AppManager, config: Config, rebuild: callable):
         self._app_manager = app_manager
         self._config = config
-        self._column = ui.column().classes('settings-column')
+        self._column = ui.column().classes('settings-column').props('id=toolbox-settings-column')
 
         with self._column:
     #### toolbox selection ####
@@ -24,7 +24,7 @@ class ToolboxSettingsForm():
                 ui.notification(f'{self._config.toolbox_name} not in available toolboxes selecting {first}')
                 self._config.toolbox_name = first
 
-            ui.select(options=self._app_manager.available_toolboxes(), label='toolbox', value= self._config.toolbox_name, clearable=False).classes('param-input').on_value_change(toolbox_changed).tooltip(doc_str)
+            ui.select(options=self._app_manager.available_toolboxes(), label='toolbox', value= self._config.toolbox_name, clearable=False).classes('param-input').on_value_change(toolbox_changed).tooltip(doc_str).props('id=toolbox-select')
             
     #### dynamically create inputs for params ####
             def update_args(name, value):

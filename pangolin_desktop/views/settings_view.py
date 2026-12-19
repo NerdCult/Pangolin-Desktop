@@ -23,7 +23,7 @@ class SettingsView():
         self._config_tabs_selection = 'api'
         self._first_run = True
 
-        self.dialog = ui.dialog().props('persistent').classes('pd-dialog')
+        self.dialog = ui.dialog().props('persistent id=settings-dialog').classes('pd-dialog')
 
     def rebuild_form(self):
         '''
@@ -31,15 +31,15 @@ class SettingsView():
         '''
         self.dialog.clear()
         with self.dialog:
-            with ui.column().classes('settings-main-column'):
+            with ui.column().classes('settings-main-column').props('id=settings-main-column'):
                 self._build_agent_config_tab()
     
-                with ui.row().classes('settings-buttons-row'):
-                        ui.button(None, on_click=self.present_config_files).props('flat').classes('pd-button load-button') 
-                        ui.button(None, on_click=self.save_button_handler).props('flat').classes('pd-button save-button') 
-                        ui.button(None, on_click=self.apply).props('flat').classes('pd-button apply-button') 
+                with ui.row().classes('settings-buttons-row').props('id=settings-btn-row'):
+                        ui.button(None, on_click=self.present_config_files).props('flat id=load-config-btn').classes('pd-button load-button') 
+                        ui.button(None, on_click=self.save_button_handler).props('flat id=save-config-btn').classes('pd-button save-button') 
+                        ui.button(None, on_click=self.apply).props('flat id=apply-config-btn').classes('pd-button apply-button') 
                         if not self._first_run:
-                            ui.button(None, on_click=self.dialog.close).props('flat').classes('pd-button close-settings-button') 
+                            ui.button(None, on_click=self.dialog.close).props('flat id=close-settings-btn').classes('pd-button close-settings-button') 
 
         self._config_tabs.set_value(self._config_tabs_selection)
         self._config_tabs.on_value_change(self._set_config_tabs_selection)
@@ -82,24 +82,24 @@ class SettingsView():
         '''
         build the dialog tabs
         '''
-        self._config_tabs = ui.tabs()
+        self._config_tabs = ui.tabs().props('id=settings-tabs')
         with self._config_tabs:
-            ui.tab(label='API', name='api')
-            ui.tab(label='Memory', name='memory')
-            ui.tab(label='Skills', name='skills')
-            ui.tab(label='Toolbox', name='toolbox')
-            ui.tab(label='Guardrail', name='guardrail')
+            ui.tab(label='API', name='api').props('id=api-tab')
+            ui.tab(label='Memory', name='memory').props('id=memory-tab')
+            ui.tab(label='Skills', name='skills').props('id=skills-tab')
+            ui.tab(label='Toolbox', name='toolbox').props('id=toolbox-tab')
+            ui.tab(label='Guardrail', name='guardrail').props('id=guardrail-tab')
 
         with ui.tab_panels(self._config_tabs).classes('w-full h-[80%] grow'):
-            with ui.tab_panel('api'):
+            with ui.tab_panel('api').props('id=api-tab-panel'):
                 ApiSettingsForm(self._app_manager, self._config, self.rebuild_form)
-            with ui.tab_panel('memory'):
+            with ui.tab_panel('memory').props('id=memory-tab-panel'):
                 MemorySettingsForm(self._app_manager, self._config, self.rebuild_form)
-            with ui.tab_panel('skills'):
+            with ui.tab_panel('skills').props('id=skills-tab-panel'):
                 SkillsSettingsForm(self._app_manager, self._config, self.rebuild_form)
-            with ui.tab_panel('toolbox'):
+            with ui.tab_panel('toolbox').props('id=toolbox-tab-panel'):
                 ToolboxSettingsForm(self._app_manager, self._config, self.rebuild_form)
-            with ui.tab_panel('guardrail'):
+            with ui.tab_panel('guardrail').props('id=guardrail-tab-panel'):
                 GuardrailSettingsForm(self._app_manager, self._config, self.rebuild_form)
 
     def save_config(self, name: str = ''):

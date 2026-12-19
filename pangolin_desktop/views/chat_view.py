@@ -44,21 +44,21 @@ class ChatView:
             '''))
         self._config: Config | None = None
 
-        with ui.image(Path('./background.jpg')).classes('background-image').props('fit=contain'):
-            self._main_column = ui.column().classes('main-column')
-            self._spinner = ui.spinner(type='hourglass', color='blue', size='10em').classes('absolute-center')
+        with ui.image(Path('./background.jpg')).classes('background-image').props('fit=contain id=background-image'):
+            self._main_column = ui.column().classes('main-column').props('id=main-column')
+            self._spinner = ui.spinner(type='hourglass', color='blue', size='10em').classes('absolute-center').props('id=spinner')
             self._spinner.set_visibility(False)
         with self._main_column:
             self._header = ui.row().classes('chat-header-row')
             with self._header:
-                self.settings_button = ui.button(None, on_click=self._open_settings).classes('pd-button settings-button').props('flat')
-                self._session_summary_label = ui.label(self._get_session_summary() if self._config else 'session not set')
+                self.settings_btn = ui.button(None, on_click=self._open_settings).classes('pd-button settings-button').props('flat').props('id=settings-btn')
+                self._session_summary_label = ui.label(self._get_session_summary() if self._config else 'session not set').props('id=session-summary-label')
 
             # Chat area - expands to fill remaining space
-            self._chat_column = ui.column().classes("chat-column chat-scroll-container")
+            self._chat_column = ui.column().classes("chat-column chat-scroll-container").props('id=chat-column')
 
             # Input row - stays at bottom, doesn't shrink
-            self._upload_row = ui.row().classes('upload-row')
+            self._upload_row = ui.row().classes('upload-row').props('id=upload-row')
             with self._upload_row:
                 async def _on_file_uploaded(event):
                     file_type = event.file.name.split('.')[-1].lower()
@@ -74,14 +74,13 @@ class ChatView:
                             self._current_attachments.pop(filename)
                             ui.notification(f'{filename} removed from attachments')
 
-                self._file_add = ui.upload(on_upload=_on_file_uploaded, label='pick a file').on('removed', _on_removed, js_handler='(files) => emit(files.map(f => f.name))')
+                self._file_add = ui.upload(on_upload=_on_file_uploaded, label='pick a file').on('removed', _on_removed, js_handler='(files) => emit(files.map(f => f.name))').props('id=file-add')
             with ui.row().classes('chat-input-row'):
-                self._attachment_btn = ui.button(None, on_click=self._toggle_show_upload).classes('attachment-button').props('flat')
+                self._attachment_btn = ui.button(None, on_click=self._toggle_show_upload).classes('attachment-button').props('flat').props('id=attachment-btn')
                 ui.button(None).classes('sts-button').props('flat')
-                self.input_box = ui.textarea(placeholder="Type your message (send with ctrl+enter or the send button)").props('autogrow input-style="max-height: 100px"').classes('chat-input-text-area')
-                self.send_btn = ui.button(None, on_click=self._on_send).classes('pd-button send-button').props('flat')
-                self.send_btn.props('id=send-btn')
-                self.stop_btn = ui.button(None, on_click=self._on_stop).classes('pd-button stop-button').props('flat')
+                self.input_box = ui.textarea(placeholder="Type your message (send with ctrl+enter or the send button)").props('autogrow input-style="max-height: 100px"').classes('chat-input-text-area').props('id=input-box')
+                self.send_btn = ui.button(None, on_click=self._on_send).classes('pd-button send-button').props('flat').props('id=send-btn')
+                self.stop_btn = ui.button(None, on_click=self._on_stop).classes('pd-button stop-button').props('flat').props('id=stop-btn')
                 self.stop_btn.set_visibility(False)
                 
 
@@ -326,7 +325,7 @@ class ChatView:
                     self._accordian = None
                 self._current_behavior = 'tool_calls'
                 with self._chat_column:
-                    self._accordian = ui.expansion('tool call') # create collapsable element for the tool calls
+                    self._accordian = ui.expansion(text=None).classes('tool-call-accordian') # create collapsable element for the tool calls
                     self._accordian.open()
                     with self._accordian:
                         self._current_markdown = ui.markdown('').classes('pd-markdown tool-call-message')
@@ -342,7 +341,7 @@ class ChatView:
                     self._accordian = None
                 self._current_behavior = 'thinking'
                 with self._chat_column:
-                    self._accordian = ui.expansion('thinking') #create a new expansion for thinking output
+                    self._accordian = ui.expansion(text=None).classes('thinking-accordian') #create a new expansion for thinking output
                     self._accordian.open()
                     with self._accordian:
                         self._current_markdown = ui.markdown('').classes('pd-markdown thinking-message')

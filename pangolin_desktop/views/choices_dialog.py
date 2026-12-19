@@ -8,7 +8,7 @@ class ChoicesDialog:
     helper dialog to let the user select an option from a series of choices
     '''
     def __init__(self, choices: list[str], on_confirm: callable[str], on_cancel: callable, on_delete_choice: callable[str] | None = None, label: str = 'Make a selection:'):
-        self._dialog = ui.dialog().props('persistent').classes('pd-dialog')
+        self._dialog = ui.dialog().props('persistent id=choices-dialog').classes('pd-dialog')
         self._on_confirm = on_confirm
         self._on_cancel = on_cancel
         self._on_delete = on_delete_choice
@@ -16,7 +16,7 @@ class ChoicesDialog:
         self._chosen = self._choices[0]
         self._label_text = label
         with self._dialog:
-            self._column = ui.column()
+            self._column = ui.column().props('id=choices-column')
 
     def _build_dialog(self):
         self._column.clear()
@@ -26,12 +26,12 @@ class ChoicesDialog:
         with self._dialog:
             with self._column:
                 ui.label(self._label_text)
-                self._selector = ui.select(options=self._choices, value=self._chosen, clearable=False).classes('param-input').on_value_change(choice_changed)
-                with ui.row().classes('choices-dialog-row'):
+                self._selector = ui.select(options=self._choices, value=self._chosen, clearable=False).classes('param-input').on_value_change(choice_changed).props('id=choices-selector')
+                with ui.row().classes('choices-dialog-row').props('id=choices-btn-row'):
                     if self._on_delete:
-                        ui.button(text=None, on_click=self._delete).classes('pd-button delete-button').props('flat')
-                    ui.button(text=None, on_click=self._confirm).classes('pd-button confirm-button').props('flat')
-                    ui.button(text=None, on_click=self._cancel).classes('pd-button cancel-button').props('flat')
+                        ui.button(text=None, on_click=self._delete).classes('pd-button delete-button').props('flat id=delete-btn')
+                    ui.button(text=None, on_click=self._confirm).classes('pd-button confirm-button').props('flat id=confirm-btn')
+                    ui.button(text=None, on_click=self._cancel).classes('pd-button cancel-button').props('flat id=cancel-btn')
 
 
     def _confirm(self):
