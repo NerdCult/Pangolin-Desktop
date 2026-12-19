@@ -128,7 +128,7 @@ pre code {
 }
 
 .sts-button.active::after {
-    content: '🎙️';
+    content: '🛑';
 }
 
 .attachment-button {

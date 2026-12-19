@@ -6,14 +6,15 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
+let recognition = null;
 window.startStt = function () {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-        alert('Speech recognition not supported in this browser. (Possible this connection is not using https.');
+        alert('Speech recognition not supported in this browser. (Possible this connection is not using https).');
         return 'not supported';
     }
 
-    const recognition = new SpeechRecognition();
+    recognition = new SpeechRecognition();
     recognition.continuous = true;
     recognition.interimResults = true; // <-- shows text as you speak
     recognition.lang = 'en-US';
@@ -21,6 +22,8 @@ window.startStt = function () {
     let sendTimer = null;
     let committedText = ''; // finalized chunks
 
+    // append text and update the input text area
+    // reset the timeout to send
     recognition.onresult = (e) => {
         let interimTranscript = '';
         let finalTranscript = '';
@@ -63,16 +66,17 @@ window.startStt = function () {
                 const sendBtn = document.getElementById('send-btn');
                 if (sendBtn) sendBtn.click();
 
-            }, 500)
+            }, 500)// delay to allow the stop button to fully work correctly (race condition stuff)
 
             sendTimer = null;
-        }, 3000); // tweak this to your patience level
+        }, 3000); // tweak this to your patience level, waits this long after you stop talking to send
     };
 
     recognition.onerror = (e) => {
         console.log('STT error:', e.error);
     };
 
+    // restart if recognition stops
     recognition.onend = () => {
         setTimeout(() => {
             try { recognition.start(); } catch (err) { }
@@ -81,4 +85,11 @@ window.startStt = function () {
 
     recognition.start();
     return 'started';
+};
+
+window.stopStt = function () {
+    if (recognition){
+        recognition.stop();
+        recognition = null;
+    }
 };

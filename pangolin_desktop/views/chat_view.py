@@ -43,6 +43,7 @@ class ChatView:
             </script>
             '''))
         self._config: Config | None = None
+        self._listening = False
 
         with ui.image(Path('./background.jpg')).classes('background-image').props('fit=contain id=background-image'):
             self._main_column = ui.column().classes('main-column').props('id=main-column')
@@ -79,10 +80,17 @@ class ChatView:
                 self._attachment_btn = ui.button(None, on_click=self._toggle_show_upload).classes('attachment-button').props('flat').props('id=attachment-btn')
                 async def start_stt():
                     try:
-                        ui.run_javascript('startStt()')
+                        if self._listening:
+                            ui.run_javascript('stopStt()')
+                            self._listening = False
+                            self._sts_button.classes(remove='active')
+                        else:
+                            ui.run_javascript('startStt()')
+                            self._listening = True
+                            self._sts_button.classes(add='active')
                     except Exception as e:
                         ui.notify(f'STT failed: {e}', type='negative')
-                ui.button(None, on_click=start_stt).classes('sts-button').props('flat')
+                self._sts_button = ui.button(None, on_click=start_stt).classes('sts-button').props('flat')
                 self.input_box = ui.textarea(placeholder="Type your message (send with ctrl+enter or the send button)").props('autogrow input-style="max-height: 100px"').classes('chat-input-text-area').props('id=input-box')
                 self.send_btn = ui.button(None, on_click=self._on_send).classes('pd-button send-button').props('flat').props('id=send-btn')
                 self.stop_btn = ui.button(None, on_click=self._on_stop).classes('pd-button stop-button').props('flat').props('id=stop-btn')
