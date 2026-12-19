@@ -22,8 +22,11 @@ class ChatView:
             self, 
             app_manager: AppManager,  
             dark_mode: bool = True) -> None:
+            
         if not Path('./style.css').exists():
             Path(__file__).parent.joinpath('style.css').copy(Path('./style.css'))
+        if not Path('./script.js').exists():
+            Path(__file__).parent.joinpath('script.js').copy(Path('./script.js'))
         if not Path('./background.jpg').exists():
             Path(__file__).parent.joinpath('background.jpg').copy(Path('./background.jpg'))
         if not Path('./icon.ico').exists():
@@ -32,16 +35,13 @@ class ChatView:
         ui.query('.nicegui-content').classes('nicegui-reset')
         ui.dark_mode(dark_mode)
         ui.add_css(Path('./style.css'))
-        ui.add_body_html('''
-            <script>
-            document.addEventListener('keydown', (e) => {
-                if (e.ctrlKey && e.key === 'Enter') {
-                    const btn = document.getElementById("send-btn");
-                    if (btn) btn.click();
-                }
-            });
+        script = ''
+        with open(Path('./script.js')) as f:
+            script = f.read()
+        ui.add_body_html(('''
+            <script>\n''' + script + '''\n
             </script>
-            ''')
+            '''))
         self._config: Config | None = None
 
         with ui.image(Path('./background.jpg')).classes('background-image').props('fit=contain'):
