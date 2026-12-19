@@ -21,6 +21,7 @@ class SettingsView():
         self._load_config = load_config
         self._config_tabs = None
         self._config_tabs_selection = 'api'
+        self._first_run = True
 
         self.dialog = ui.dialog().props('persistent').classes('pd-dialog')
 
@@ -34,10 +35,11 @@ class SettingsView():
                 self._build_agent_config_tab()
     
                 with ui.row().classes('settings-buttons-row'):
-                        ui.button('Load', on_click=self.present_config_files).props('flat').classes('pd-button') 
-                        ui.button('Save', on_click=self.save_button_handler).props('flat').classes('pd-button') 
-                        ui.button('Apply', on_click=self.apply).props('flat').classes('pd-button') 
-                        ui.button('Close', on_click=self.dialog.close).props('flat').classes('pd-button') 
+                        ui.button(None, on_click=self.present_config_files).props('flat').classes('pd-button load-button') 
+                        ui.button(None, on_click=self.save_button_handler).props('flat').classes('pd-button save-button') 
+                        ui.button(None, on_click=self.apply).props('flat').classes('pd-button apply-button') 
+                        if not self._first_run:
+                            ui.button(None, on_click=self.dialog.close).props('flat').classes('pd-button close-settings-button') 
 
         self._config_tabs.set_value(self._config_tabs_selection)
         self._config_tabs.on_value_change(self._set_config_tabs_selection)
@@ -71,6 +73,7 @@ class SettingsView():
         try:
             self._load_config(self._config)
             self.save_config('last_used')
+            self._first_run = False
             self.dialog.close()
         except Exception as e:
             ui.notification(e, color='red')

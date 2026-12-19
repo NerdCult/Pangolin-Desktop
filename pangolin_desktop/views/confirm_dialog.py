@@ -14,8 +14,8 @@ class ConfirmDialog:
             with ui.column():
                 ui.markdown(message).classes('pd-markdown confirm-markdown')
                 with ui.row().classes('confirm-dialog-row'):
-                    ui.button(text='yes', on_click=self._yes)
-                    ui.button(text='no', on_click=self._no)
+                    ui.button(text=None, on_click=self._yes).classes('pd-button yes-button').props('flat')
+                    ui.button(text=None, on_click=self._no).classes('pd-button no-button').props('flat')
 
     def _yes(self):
         try:

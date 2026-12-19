@@ -11,7 +11,6 @@ from pangolin_app_core.core.interfaces.app_manager import AppManager
 from pangolin_app_core.core.types.config import Config
 from pangolin_agent.messages import AgentMessage, ChatRecord
 from pangolin_agent.core.interfaces import AgentRuntime
-from pangolin_agent.core.exceptions import PangolinError
 from pangolin_agent.messages import user_record, Part
 from pangolin_desktop.guardrail.desktop_guardrail import DesktopGuardrail
 from .settings_view import SettingsView
@@ -45,7 +44,7 @@ class ChatView:
             ''')
         self._config: Config | None = None
 
-        with ui.image(Path('./background.jpg')).classes('background-image p-0').props('fit=contain'):
+        with ui.image(Path('./background.jpg')).classes('background-image').props('fit=contain'):
             self._main_column = ui.column().classes('main-column')
             self._spinner = ui.spinner(type='hourglass', color='blue', size='10em').classes('absolute-center')
             self._spinner.set_visibility(False)
@@ -76,10 +75,8 @@ class ChatView:
                             ui.notification(f'{filename} removed from attachments')
 
                 self._file_add = ui.upload(on_upload=_on_file_uploaded, label='pick a file').on('removed', _on_removed, js_handler='(files) => emit(files.map(f => f.name))')
-            self._file_add.set_visibility(False)
-            self._upload_row.set_visibility(False)
             with ui.row().classes('chat-input-row'):
-                self._attachment_btn = ui.button(None, on_click=self._on_add_attachment).classes('attachment-button').props('flat')
+                self._attachment_btn = ui.button(None, on_click=self._toggle_show_upload).classes('attachment-button').props('flat')
                 ui.button(None).classes('sts-button').props('flat')
                 self.input_box = ui.textarea(placeholder="Type your message (send with ctrl+enter or the send button)").props('autogrow input-style="max-height: 100px"').classes('chat-input-text-area')
                 self.send_btn = ui.button(None, on_click=self._on_send).classes('pd-button send-button').props('flat')
@@ -88,6 +85,7 @@ class ChatView:
                 self.stop_btn.set_visibility(False)
                 
 
+        self._toggle_show_upload(False)
         self.settings_dialog = SettingsView(app_manager, self.load_config)
         self.auto_collapse_accordian = True
         self.auto_scroll = True
@@ -206,10 +204,19 @@ class ChatView:
         if self.auto_scroll:
             ui.run_javascript("document.querySelector('.chat-scroll-container').scrollTop = document.querySelector('.chat-scroll-container').scrollHeight")
 
-    def _on_add_attachment(self):
-        self._attachment_btn.classes(toggle='active')
-        self._file_add.set_visibility(not self._file_add.visible)
-        self._upload_row.set_visibility(not self._upload_row.visible)
+    def _toggle_show_upload(self, show: bool | None = None):
+        if show is not None:
+            self._upload_row.set_visibility(show)
+            if show:
+                self._attachment_btn.classes(add='active')
+            else:
+                self._attachment_btn.classes(remove='active')
+        else:
+            if self._upload_row.visible:
+                self._attachment_btn.classes(remove='active')
+            else:
+                self._attachment_btn.classes(add='active')
+            self._upload_row.set_visibility(not self._upload_row.visible)
 
     async def _process_attachments(self):
         if self._current_attachments:
@@ -265,8 +272,8 @@ class ChatView:
 
             for part in attachment_parts:
                 chat_record.content.insert(0, part)
-
-            self._file_add.set_visibility(False)
+            
+            self._toggle_show_upload(False)
             self.stop_btn.set_visibility(True)
             await self._send_handler(chat_record)
             self.stop_btn.set_visibility(False)

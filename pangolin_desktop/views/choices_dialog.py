@@ -29,9 +29,9 @@ class ChoicesDialog:
                 self._selector = ui.select(options=self._choices, value=self._chosen, clearable=False).classes('param-input').on_value_change(choice_changed)
                 with ui.row().classes('choices-dialog-row'):
                     if self._on_delete:
-                        ui.button(text='delete', color='red', on_click=self._delete).classes('pd-button')
-                    ui.button(text='confirm', on_click=self._confirm).classes('pd-button')
-                    ui.button(text='cancel', on_click=self._cancel).classes('pd-button')
+                        ui.button(text=None, on_click=self._delete).classes('pd-button delete-button').props('flat')
+                    ui.button(text=None, on_click=self._confirm).classes('pd-button confirm-button').props('flat')
+                    ui.button(text=None, on_click=self._cancel).classes('pd-button cancel-button').props('flat')
 
 
     def _confirm(self):
