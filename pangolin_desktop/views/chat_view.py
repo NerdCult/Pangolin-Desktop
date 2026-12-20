@@ -82,10 +82,12 @@ class ChatView:
                 async def start_stt():
                     try:
                         if self._speech_to_speech:
+                            ui.run_javascript('cancelSpeaking()')
                             ui.run_javascript('stopStt()')
                             self._speech_to_speech = False
                             self._sts_button.classes(remove='active')
                         else:
+                            ui.run_javascript('cancelSpeaking()')
                             ui.run_javascript('startStt()')
                             self._speech_to_speech = True
                             self._sts_button.classes(add='active')

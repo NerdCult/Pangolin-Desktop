@@ -108,3 +108,7 @@ window.speak = function(msg){
                     window.speechSynthesis.speak(u);
                 }
 }
+
+window.cancelSpeaking = function() {
+    window.speechSynthesis.cancel();
+}
