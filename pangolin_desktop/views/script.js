@@ -107,10 +107,10 @@ window.speak = function (msg, voice) {
 
         window.speechSynthesis.cancel();  // stop anything already talking
         const u = new SpeechSynthesisUtterance(msg);
-        u.lang = 'en-US';
         u.rate = 1.0;
         u.pitch = 1.0;
         u.voice = voices.find(v => v.name === voice);
+        u.lang = u.voice.lang
         stopStt();
         u.onend = () => startStt();
         window.speechSynthesis.speak(u);

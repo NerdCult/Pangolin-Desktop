@@ -338,6 +338,8 @@ class ChatView:
     def speak(self, text: str):
         # Escape quotes so the JS string doesn't break
         safe = text.replace("\\", "\\\\").replace("'", "\\'").replace('"', '\\"').replace("\n", " ").replace("\r", " ").replace("\t", " ").replace('`', '')
+        if not self._selected_voice or self._selected_voice == '':
+            self._selected_voice = self._voice_select.options[0]
         ui.run_javascript(f'speak("{safe}", "{self._selected_voice}");')
 
 
