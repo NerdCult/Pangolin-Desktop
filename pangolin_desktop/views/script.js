@@ -7,6 +7,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 let recognition = null;
+let speaking = false;
 window.startStt = function () {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
@@ -25,6 +26,7 @@ window.startStt = function () {
     // append text and update the input text area
     // reset the timeout to send
     recognition.onresult = (e) => {
+        if (speaking) return;
         let interimTranscript = '';
         let finalTranscript = '';
 
@@ -88,8 +90,21 @@ window.startStt = function () {
 };
 
 window.stopStt = function () {
-    if (recognition){
+    if (recognition) {
         recognition.stop();
         recognition = null;
     }
 };
+
+window.speak = function(msg){
+    if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();  // stop anything already talking
+                    const u = new SpeechSynthesisUtterance(msg);
+                    u.lang = 'en-US';
+                    u.rate = 1.0;
+                    u.pitch = 1.0;
+                    stopStt();
+                    u.onend = () => startStt();
+                    window.speechSynthesis.speak(u);
+                }
+}

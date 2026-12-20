@@ -8,8 +8,6 @@ from .guardrail.confirm_tool_guardrail import ConfirmToolGuardrail
 
 def run_pangolin_desktop(
         app_manager: PangolinManager | None = None,
-        native: bool = True,
-        auto_open_browser: bool = False,
         local_only: bool = True, 
         reconnect_timeout: int = 30,
         port: int = 8080,
@@ -30,9 +28,7 @@ def run_pangolin_desktop(
     ui.run(
         title="Pangolin Desktop",
         favicon=Path('./icon.ico'),
-        native=native, 
         reconnect_timeout=reconnect_timeout,
         host='127.0.0.1' if local_only else '0.0.0.0',
         port=port,
-        show=auto_open_browser,
         **kwargs)

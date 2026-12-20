@@ -43,7 +43,8 @@ class ChatView:
             </script>
             '''))
         self._config: Config | None = None
-        self._listening = False
+        self._speech_to_speech = False
+        self._msg_to_speak = ''
 
         with ui.image(Path('./background.jpg')).classes('background-image').props('fit=contain id=background-image'):
             self._main_column = ui.column().classes('main-column').props('id=main-column')
@@ -80,13 +81,13 @@ class ChatView:
                 self._attachment_btn = ui.button(None, on_click=self._toggle_show_upload).classes('attachment-button').props('flat').props('id=attachment-btn')
                 async def start_stt():
                     try:
-                        if self._listening:
+                        if self._speech_to_speech:
                             ui.run_javascript('stopStt()')
-                            self._listening = False
+                            self._speech_to_speech = False
                             self._sts_button.classes(remove='active')
                         else:
                             ui.run_javascript('startStt()')
-                            self._listening = True
+                            self._speech_to_speech = True
                             self._sts_button.classes(add='active')
                     except Exception as e:
                         ui.notify(f'STT failed: {e}', type='negative')
@@ -322,6 +323,12 @@ class ChatView:
 
         self._main_loop.create_task(update())
 
+    def speak(self, text: str):
+        # Escape quotes so the JS string doesn't break
+        safe = text.replace("\\", "\\\\").replace("'", "\\'").replace('"', '\\"').replace("\n", " ").replace("\r", " ").replace("\t", " ")
+        ui.run_javascript(f'speak("{safe}");')
+
+
     def add_message(self, message: AgentMessage) -> None:
         '''
         append the chat ui with the stream of incoming Agent Messages
@@ -360,15 +367,18 @@ class ChatView:
                         self._current_markdown = ui.markdown('').classes('pd-markdown thinking-message')
                         self._current_content = ''
 
-        if message.behavior == 'replying' and self._current_behavior != 'replying':
-            if self._accordian: # collapse the previous expansion
-                if self.auto_collapse_accordian:
-                    self._accordian.close()
-                self._accordian = None
-            self._current_behavior = 'replying'
-            with self._chat_column:
-                self._current_markdown = ui.markdown('').classes('pd-markdown assistant-message')
-                self._current_content = ''
+        if message.behavior == 'replying':            
+            if self._speech_to_speech:
+                self._msg_to_speak += message.content
+            if self._current_behavior != 'replying':
+                if self._accordian: # collapse the previous expansion
+                    if self.auto_collapse_accordian:
+                        self._accordian.close()
+                    self._accordian = None
+                self._current_behavior = 'replying'
+                with self._chat_column:
+                    self._current_markdown = ui.markdown('').classes('pd-markdown assistant-message')
+                    self._current_content = ''
 
         if message.behavior == 'error':
             if self._current_behavior != 'error':
@@ -378,6 +388,9 @@ class ChatView:
                     self._current_content = ''
 
         if message.behavior == 'done':
+            if self._speech_to_speech and self._msg_to_speak:
+                self.speak(self._msg_to_speak)
+                self._msg_to_speak = ''
             return
 
         self._current_content += message.content
