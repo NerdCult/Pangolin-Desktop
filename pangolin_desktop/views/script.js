@@ -96,19 +96,27 @@ window.stopStt = function () {
     }
 };
 
-window.speak = function(msg){
+window.getVoices = function () {
+    const voices = speechSynthesis.getVoices();
+    return voices.map(v => v.name)
+};
+
+window.speak = function (msg, voice) {
     if ('speechSynthesis' in window) {
-                    window.speechSynthesis.cancel();  // stop anything already talking
-                    const u = new SpeechSynthesisUtterance(msg);
-                    u.lang = 'en-US';
-                    u.rate = 1.0;
-                    u.pitch = 1.0;
-                    stopStt();
-                    u.onend = () => startStt();
-                    window.speechSynthesis.speak(u);
-                }
+        const voices = speechSynthesis.getVoices();
+
+        window.speechSynthesis.cancel();  // stop anything already talking
+        const u = new SpeechSynthesisUtterance(msg);
+        u.lang = 'en-US';
+        u.rate = 1.0;
+        u.pitch = 1.0;
+        u.voice = voices.find(v => v.name === voice);
+        stopStt();
+        u.onend = () => startStt();
+        window.speechSynthesis.speak(u);
+    }
 }
 
-window.cancelSpeaking = function() {
+window.cancelSpeaking = function () {
     window.speechSynthesis.cancel();
 }
