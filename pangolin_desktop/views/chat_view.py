@@ -45,6 +45,7 @@ class ChatView:
         self._config: Config | None = None
         self._speech_to_speech = False
         self._msg_to_speak = ''
+        self._selected_voice = ''
 
         with ui.image(Path('./background.jpg')).classes('background-image').props('fit=contain id=background-image'):
             self._main_column = ui.column().classes('main-column').props('id=main-column')
@@ -77,6 +78,11 @@ class ChatView:
                             ui.notification(f'{filename} removed from attachments')
 
                 self._file_add = ui.upload(on_upload=_on_file_uploaded, label='pick a file').on('removed', _on_removed, js_handler='(files) => emit(files.map(f => f.name))').props('id=file-add')
+
+                def on_voice_selected(value):
+                    self._selected_voice = value.value
+                self._voice_select = ui.select(options=[], label='Voice').props('id=voice-select').on_value_change(on_voice_selected)
+                
             with ui.row().classes('chat-input-row'):
                 self._attachment_btn = ui.button(None, on_click=self._toggle_show_upload).classes('attachment-button').props('flat').props('id=attachment-btn')
                 async def start_stt():
@@ -153,7 +159,7 @@ class ChatView:
             return False
             
         ui.timer(0.1, poll) # yield enough delay in timer to make sure the web sockets and other event loop events can keep the app alive
-
+        
         self._open_settings()
 
     def _open_settings(self):
@@ -321,14 +327,18 @@ class ChatView:
             self._reload_chat()
             self._wire_session()
             with self._main_column:
+                voices = await ui.run_javascript('window.getVoices()')
+                if not voices or len(voices) is 0:
+                    voices = await ui.run_javascript('window.getVoices()')
+                self._voice_select.set_options(voices)
                 ui.timer(0, lambda: self._show_spinner(False), once=True)
-
+        
         self._main_loop.create_task(update())
 
     def speak(self, text: str):
         # Escape quotes so the JS string doesn't break
-        safe = text.replace("\\", "\\\\").replace("'", "\\'").replace('"', '\\"').replace("\n", " ").replace("\r", " ").replace("\t", " ")
-        ui.run_javascript(f'speak("{safe}");')
+        safe = text.replace("\\", "\\\\").replace("'", "\\'").replace('"', '\\"').replace("\n", " ").replace("\r", " ").replace("\t", " ").replace('`', '')
+        ui.run_javascript(f'speak("{safe}", "{self._selected_voice}");')
 
 
     def add_message(self, message: AgentMessage) -> None:
