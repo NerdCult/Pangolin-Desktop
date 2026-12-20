@@ -109,8 +109,10 @@ window.speak = function (msg, voice) {
         const u = new SpeechSynthesisUtterance(msg);
         u.rate = 1.0;
         u.pitch = 1.0;
-        u.voice = voices.find(v => v.name === voice);
-        u.lang = u.voice.lang
+        if (voice !== '') {
+            u.voice = voices.find(v => v.name === voice);
+            u.lang = u.voice.lang
+        }
         stopStt();
         u.onend = () => startStt();
         window.speechSynthesis.speak(u);

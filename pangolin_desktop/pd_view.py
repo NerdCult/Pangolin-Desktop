@@ -31,4 +31,5 @@ def run_pangolin_desktop(
         reconnect_timeout=reconnect_timeout,
         host='127.0.0.1' if local_only else '0.0.0.0',
         port=port,
+        storage_secret='my-strong-storage-secret',
         **kwargs)

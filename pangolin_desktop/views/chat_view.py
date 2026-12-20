@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Gene B. Denney. All Rights Reserved.
 
 from typing import Any
-from nicegui import ui
+from nicegui import ui, app
 from PIL import Image
 import io, base64, asyncio
 from threading import Event
@@ -45,7 +45,6 @@ class ChatView:
         self._config: Config | None = None
         self._speech_to_speech = False
         self._msg_to_speak = ''
-        self._selected_voice = ''
 
         with ui.image(Path('./background.jpg')).classes('background-image').props('fit=contain id=background-image'):
             self._main_column = ui.column().classes('main-column').props('id=main-column')
@@ -80,8 +79,12 @@ class ChatView:
                 self._file_add = ui.upload(on_upload=_on_file_uploaded, label='pick a file').on('removed', _on_removed, js_handler='(files) => emit(files.map(f => f.name))').props('id=file-add')
 
                 def on_voice_selected(value):
-                    self._selected_voice = value.value
+                    app.storage.user['selected_voice'] = value.value
+
                 self._voice_select = ui.select(options=[], label='Voice').props('id=voice-select').on_value_change(on_voice_selected)
+                
+                if 'selected_voice' in app.storage.user:
+                    self._voice_select.set_value(app.storage.user['selected_voice'])
                 
             with ui.row().classes('chat-input-row'):
                 self._attachment_btn = ui.button(None, on_click=self._toggle_show_upload).classes('attachment-button').props('flat').props('id=attachment-btn')
@@ -331,6 +334,8 @@ class ChatView:
                 if not voices or len(voices) is 0:
                     voices = await ui.run_javascript('window.getVoices()')
                 self._voice_select.set_options(voices)
+                if 'selected_voice' in app.storage.user:
+                    self._voice_select.set_value(app.storage.user['selected_voice'])
                 ui.timer(0, lambda: self._show_spinner(False), once=True)
         
         self._main_loop.create_task(update())
@@ -338,9 +343,10 @@ class ChatView:
     def speak(self, text: str):
         # Escape quotes so the JS string doesn't break
         safe = text.replace("\\", "\\\\").replace("'", "\\'").replace('"', '\\"').replace("\n", " ").replace("\r", " ").replace("\t", " ").replace('`', '')
-        if not self._selected_voice or self._selected_voice == '':
-            self._selected_voice = self._voice_select.options[0]
-        ui.run_javascript(f'speak("{safe}", "{self._selected_voice}");')
+        voice = ''
+        if 'selected_voice' in app.storage.user:
+            voice = app.storage.user['selected_voice']
+        ui.run_javascript(f'speak("{safe}", "{voice}");')
 
 
     def add_message(self, message: AgentMessage) -> None:
