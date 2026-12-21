@@ -13,3 +13,16 @@ dependencies = [
 ]
 
 
+[project.urls]
+Homepage = "https://github.com/NerdCult/Pangolin-Desktop"
+
+[tool.hatch.build.targets.wheel]
+packages = ["pangolin_desktop"]
+include = [
+    "pangolin_desktop",
+    "README.md",
+    "LICENSE"
+]
+
+[tool.hatch.build.targets.sdist]
+include = ["pangolin_desktop", "README.md", "LICENSE"]
