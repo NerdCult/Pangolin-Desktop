@@ -10,11 +10,11 @@ class ConfirmDialog:
     helper dialog to confirm and action
     '''
     def __init__(self, message: str, on_yes: callable, on_no: callable):
-        self._dialog = ui.dialog().props('persistent id=confirm-dialog').classes('pd-dialog')
+        self._dialog = ui.dialog().props('persistent id=confirm-dialog').classes('pd-dialog confirm-dialog')
         self._on_yes = on_yes
         self._on_no = on_no
         with self._dialog:
-            with ui.column():
+            with ui.column().classes('confirm-columns').props('id=confirm-column'):
                 ui.markdown(message).classes('pd-markdown confirm-markdown').props('id=confirm-msg-markdown')
                 with ui.row().classes('confirm-dialog-row').props('id=confirm-btn-row'):
                     ui.button(text=None, on_click=self._yes).classes('pd-button yes-button').props('flat id=confirm-yes-btn')

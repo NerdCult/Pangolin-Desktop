@@ -12,7 +12,7 @@ class ChoicesDialog:
     '''
     def __init__(self, choices: list[str], on_confirm: callable[str], on_cancel: callable, on_delete_choice: callable[str] | None = None, label: str = 'Make a selection:'):
         LOGGER.info(f'init choices dialog with {len(choices)} choices')
-        self._dialog = ui.dialog().props('persistent id=choices-dialog').classes('pd-dialog')
+        self._dialog = ui.dialog().props('persistent id=choices-dialog').classes('pd-dialog choices-dialog')
         self._on_confirm = on_confirm
         self._on_cancel = on_cancel
         self._on_delete = on_delete_choice
@@ -20,7 +20,7 @@ class ChoicesDialog:
         self._chosen = self._choices[0]
         self._label_text = label
         with self._dialog:
-            self._column = ui.column().props('id=choices-column')
+            self._column = ui.column().classes('choices-column').props('id=choices-column')
 
     def _build_dialog(self):
         '''
@@ -33,8 +33,8 @@ class ChoicesDialog:
 
         with self._dialog:
             with self._column:
-                ui.label(self._label_text)
-                self._selector = ui.select(options=self._choices, value=self._chosen, clearable=False).classes('param-input').on_value_change(choice_changed).props('id=choices-selector')
+                ui.label(self._label_text).classes('choices-label').props('id=choices-label')
+                self._selector = ui.select(options=self._choices, value=self._chosen, clearable=False).classes('param-input choices-select').on_value_change(choice_changed).props('id=choices-selector')
                 with ui.row().classes('choices-dialog-row').props('id=choices-btn-row'):
                     if self._on_delete:
                         ui.button(text=None, on_click=self._delete).classes('pd-button delete-button').props('flat id=delete-btn')

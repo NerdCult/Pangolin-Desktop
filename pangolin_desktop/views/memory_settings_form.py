@@ -12,7 +12,7 @@ class MemorySettingsForm():
     def __init__(self, app_manager: AppManager, config: Config, rebuild: callable):
         self._app_manager = app_manager
         self._config = config
-        self._column = ui.column().classes('settings-column').props('id=memory-settings-column')
+        self._column = ui.column().classes('settings-column memory-settings-column').props('id=memory-settings-column')
 
         with self._column:
             LOGGER.info('creating Memory Manager settings view')
@@ -29,7 +29,7 @@ class MemorySettingsForm():
                 ui.notification(f'{self._config.memory_manager_name} not in available memory managers selecting {first}')
                 self._config.memory_manager_name = first
                 
-            ui.select(options=self._app_manager.available_memory_managers(), label='memory manager', value= self._config.memory_manager_name, clearable=False).classes('param-input').on_value_change(memory_changed).tooltip(doc_str).props('id=memory-select')
+            ui.select(options=self._app_manager.available_memory_managers(), label='memory manager', value= self._config.memory_manager_name, clearable=False).classes('param-input memory-select').on_value_change(memory_changed).tooltip(doc_str).props('id=memory-select')
             
     #### dynamically create inputs for params ####
             def update_args(name, value):
@@ -57,4 +57,4 @@ class MemorySettingsForm():
                         new = str(uuid4())
                         self._config.memory_manager_args[arg_key] = new
                         uuid_input.value = new
-                    ui.button(text='new uuid', on_click=new_uuid)
+                    ui.button(text=None, on_click=new_uuid).classes('pd-button new-uuid-btn').props('flat id=new-uuid-btn')

@@ -57,21 +57,21 @@ class ChatView:
         with ui.image(Path('./background.jpg')).classes('background-image').props('fit=contain id=background-image'):
             LOGGER.debug('creating background and spinner')
             self._main_column = ui.column().classes('main-column').props('id=main-column')
-            self._spinner = ui.spinner(type='hourglass', color='blue', size='10em').classes('absolute-center').props('id=spinner')
+            self._spinner = ui.spinner(type='hourglass', color='blue', size='10em').classes('busy-spinner').props('id=spinner')
             self._spinner.set_visibility(False)
         with self._main_column:
-            self._header = ui.row().classes('chat-header-row')
+            self._header = ui.row().classes('chat-header-row').props('id=header-row')
             with self._header:
                 LOGGER.debug('creating header')
                 self.settings_btn = ui.button(None, on_click=self._open_settings).classes('pd-button settings-button').props('flat').props('id=settings-btn')
-                self._session_summary_label = ui.label(self._get_session_summary() if self._config else 'session not set').props('id=session-summary-label')
+                self._session_summary_label = ui.label(self._get_session_summary() if self._config else 'session not set').props('id=session-summary-label').classes('summary-label')
 
             # Chat area - expands to fill remaining space
             self._chat_column = ui.column().classes("chat-column chat-scroll-container").props('id=chat-column')
 
             # Input row - stays at bottom, doesn't shrink
             LOGGER.debug('creating upload row')
-            self._upload_row = ui.row().classes('upload-row').props('id=upload-row')
+            self._upload_row = ui.row().classes('upload-row').props('id=upload-row').classes('upload-row')
             with self._upload_row:
                 async def _on_file_uploaded(event):
                     LOGGER.debug('on file upload called')
@@ -89,19 +89,19 @@ class ChatView:
                             self._current_attachments.pop(filename)
                             ui.notification(f'{filename} removed from attachments')
 
-                self._file_add = ui.upload(on_upload=_on_file_uploaded, label='pick a file').on('removed', _on_removed, js_handler='(files) => emit(files.map(f => f.name))').props('id=file-add')
+                self._file_add = ui.upload(on_upload=_on_file_uploaded, label='pick a file').classes('file-add').props('id=file-add').on('removed', _on_removed, js_handler='(files) => emit(files.map(f => f.name))')
 
                 def on_voice_selected(value):
                     LOGGER.debug(f'voice {value.value} selected')
                     app.storage.user['selected_voice'] = value.value
 
-                self._voice_select = ui.select(options=[], label='Voice').props('id=voice-select').on_value_change(on_voice_selected)
+                self._voice_select = ui.select(options=[], label='Voice').classes('voice-select').props('id=voice-select').on_value_change(on_voice_selected)
                 
                 if 'selected_voice' in app.storage.user:
                     LOGGER.debug('previously selected voice found')
                     self._voice_select.set_value(app.storage.user['selected_voice'])
-                
-            with ui.row().classes('chat-input-row'):
+
+            with ui.row().classes('chat-input-row').props('id=chat-input-row'):
                 LOGGER.debug('creating input row')
                 self._attachment_btn = ui.button(None, on_click=self._toggle_show_upload).classes('attachment-button').props('flat').props('id=attachment-btn')
                 async def start_stt():
@@ -121,7 +121,7 @@ class ChatView:
                         LOGGER.error(f'STT failed: {e}')
                         ui.notify(f'STT failed: {e}', type='negative')
 
-                self._sts_button = ui.button(None, on_click=start_stt).classes('sts-button').props('flat')
+                self._sts_button = ui.button(None, on_click=start_stt).classes('sts-button').props('flat id=sts-btn')
                 self.input_box = ui.textarea(placeholder="Type your message (send with ctrl+enter or the send button)").props('autogrow input-style="max-height: 100px"').classes('chat-input-text-area').props('id=input-box')
                 self.send_btn = ui.button(None, on_click=self._on_send).classes('pd-button send-button').props('flat').props('id=send-btn')
                 self.stop_btn = ui.button(None, on_click=self._on_stop).classes('pd-button stop-button').props('flat').props('id=stop-btn')
@@ -224,7 +224,7 @@ class ChatView:
 
                if cr.tool_calls:
                    for tc in cr.tool_calls:
-                       ui.expansion('tool call')
+                       ui.expansion(text=None).classes('tool-call-accordian')
                        ui.markdown(f'``` {str(tc)} ```').classes('pd-markdown tool-call-message')
 
                if cr.role == 'user' and cr.content:

@@ -12,7 +12,7 @@ class GuardrailSettingsForm():
     def __init__(self, app_manager: AppManager, config: Config, rebuild: callable):
         self._app_manager = app_manager
         self._config = config
-        self._column = ui.column().classes('settings-column').props('id=guardrail-settings-column')
+        self._column = ui.column().classes('settings-column guardrail-settings-column').props('id=guardrail-settings-column')
 
         with self._column:
             LOGGER.info('creating Guardrail settings view')
@@ -29,7 +29,7 @@ class GuardrailSettingsForm():
                 ui.notification(f'{self._config.guardrail_name} not in available guardrails selecting {first}')
                 self._config.guardrail_name = first
 
-            ui.select(options=self._app_manager.available_guardrails(), label='guardrail', value= self._config.guardrail_name, clearable=False).classes('param-input').on_value_change(guardrail_changed).tooltip(doc_str).props('id=guardrail-select')
+            ui.select(options=self._app_manager.available_guardrails(), label='guardrail', value= self._config.guardrail_name, clearable=False).classes('param-input guardrail-select').on_value_change(guardrail_changed).tooltip(doc_str).props('id=guardrail-select')
             
     #### dynamically create inputs for params ####
             def update_args(name, value):

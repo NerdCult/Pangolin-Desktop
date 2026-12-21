@@ -26,7 +26,7 @@ class SettingsView():
         self._config_tabs_selection = 'api'
         self._first_run = True
 
-        self.dialog = ui.dialog().props('persistent id=settings-dialog').classes('pd-dialog')
+        self.dialog = ui.dialog().props('persistent id=settings-dialog').classes('pd-dialog settings-dialog')
 
     def rebuild_form(self):
         '''
@@ -91,24 +91,24 @@ class SettingsView():
         build the dialog tabs
         '''
         LOGGER.info('building settings tabs')
-        self._config_tabs = ui.tabs().props('id=settings-tabs')
+        self._config_tabs = ui.tabs().classes('pd-tabs').props('id=settings-tabs')
         with self._config_tabs:
-            ui.tab(label='API', name='api').props('id=api-tab')
-            ui.tab(label='Memory', name='memory').props('id=memory-tab')
-            ui.tab(label='Skills', name='skills').props('id=skills-tab')
-            ui.tab(label='Toolbox', name='toolbox').props('id=toolbox-tab')
-            ui.tab(label='Guardrail', name='guardrail').props('id=guardrail-tab')
+            ui.tab(label='API', name='api').props('id=api-tab').classes('pd-tab api-tab')
+            ui.tab(label='Memory', name='memory').props('id=memory-tab').classes('pd-tab memory-tab')
+            ui.tab(label='Skills', name='skills').props('id=skills-tab').classes('pd-tab skill-tab')
+            ui.tab(label='Toolbox', name='toolbox').props('id=toolbox-tab').classes('pd-tab toolbox-tab')
+            ui.tab(label='Guardrail', name='guardrail').props('id=guardrail-tab').classes('pd-tab guardrail-tab')
 
-        with ui.tab_panels(self._config_tabs).classes('w-full h-[80%] grow'):
-            with ui.tab_panel('api').props('id=api-tab-panel'):
+        with ui.tab_panels(self._config_tabs).classes('settings-tab-panels'):
+            with ui.tab_panel('api').props('id=api-tab-panel').classes('pd-tab-panel api-tab-panel'):
                 ApiSettingsForm(self._app_manager, self._config, self.rebuild_form)
-            with ui.tab_panel('memory').props('id=memory-tab-panel'):
+            with ui.tab_panel('memory').props('id=memory-tab-panel').classes('pd-tab-panel memory-tab-panel'):
                 MemorySettingsForm(self._app_manager, self._config, self.rebuild_form)
-            with ui.tab_panel('skills').props('id=skills-tab-panel'):
+            with ui.tab_panel('skills').props('id=skills-tab-panel').classes('pd-tab-panel skill-tab-panel'):
                 SkillsSettingsForm(self._app_manager, self._config, self.rebuild_form)
-            with ui.tab_panel('toolbox').props('id=toolbox-tab-panel'):
+            with ui.tab_panel('toolbox').props('id=toolbox-tab-panel').classes('pd-tab-panel toolbox-tab-panel'):
                 ToolboxSettingsForm(self._app_manager, self._config, self.rebuild_form)
-            with ui.tab_panel('guardrail').props('id=guardrail-tab-panel'):
+            with ui.tab_panel('guardrail').props('id=guardrail-tab-panel').classes('pd-tab-panel guardrail-tab-panel'):
                 GuardrailSettingsForm(self._app_manager, self._config, self.rebuild_form)
 
     def save_config(self, name: str = ''):
