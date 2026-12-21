@@ -7,6 +7,14 @@ name = 'pangolin-desktop'
 version = '0.2.0b1'
 description = 'AI Agentic desktop app using the pangolin-agent library'
 requires-python = '>=3.14'
+license = {text = "PolyForm Noncommercial 1.0.0"}
+license-files = ["LICENSE*"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: Other/Proprietary License",
+    "Operating System :: OS Independent",
+]
+
 dependencies = [
     'pangolin-app-core >= 0.2.0b1',
     'nicegui >= 1.4'
