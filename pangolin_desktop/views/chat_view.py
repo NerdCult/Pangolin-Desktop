@@ -406,7 +406,8 @@ class ChatView:
         '''
         append the chat ui with the stream of incoming Agent Messages
         '''
-        LOGGER.debug(f'adding message {message.to_json()}')
+        msg_str = f'adding message {str(message)}'
+        LOGGER.debug(msg_str)
         if message is None:
             return
         if message.behavior == 'tool_calls':
