@@ -4,11 +4,11 @@ build-backend = 'hatchling.build'
 
 ['project']
 name = 'pangolin-desktop'
-version = '0.1.0b1'
+version = '0.2.0b1'
 description = 'AI Agentic desktop app using the pangolin-agent library'
 requires-python = '>=3.14'
 dependencies = [
-    'pangolin-app-core',
+    'pangolin-app-core >= 0.2.0b1',
     'nicegui >= 1.4'
 ]
 
