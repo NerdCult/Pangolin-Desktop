@@ -12,15 +12,7 @@ A desktop chat interface for the [Pangolin AI Agentic library](https://github.co
 ## Installation
 
 ```bash
-# Clone this repo and the pangolin-app-core repo
-git clone https://github.com/your-org/Pangolin-Desktop.git
-cd Pangolin-Desktop
-
-# Install in editable mode (so you can hack on it)
-pip install -e .
-
-# Install pangolin-app-core from its repo as well
-pip install -e ../pangolin-app-core  # or however you have it laid out
+pip install pangolin-desktop
 ```
 
 ## Quick Start
