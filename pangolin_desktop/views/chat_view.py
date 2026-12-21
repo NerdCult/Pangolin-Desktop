@@ -10,9 +10,8 @@ from datetime import datetime
 from pangolin_app_core.core.interfaces.app_manager import AppManager
 from pangolin_app_core.core.types.config import Config
 from pangolin_agent.messages import AgentMessage, ChatRecord
-from pangolin_agent.core.interfaces import AgentRuntime
+from pangolin_agent.core.interfaces import AgentRuntime, EventHandlerGuardrail
 from pangolin_agent.messages import user_record, Part
-from pangolin_desktop.guardrail.desktop_guardrail import DesktopGuardrail
 from .settings_view import SettingsView
 from .confirm_dialog import ConfirmDialog
 
@@ -325,7 +324,7 @@ class ChatView:
         async def update():
             self._session = await asyncio.to_thread(self._app_manager.make_runtime, self._config)
             self._session_summary_label.set_text(self._get_session_summary())
-            if isinstance(self._session.guardrail, DesktopGuardrail):
+            if isinstance(self._session.guardrail, EventHandlerGuardrail):
                 self._session.guardrail.set_event_handler(self._guardrail_handler)
             self._reload_chat()
             self._wire_session()

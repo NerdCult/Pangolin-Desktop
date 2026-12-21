@@ -4,7 +4,6 @@ from nicegui import ui
 from pathlib import Path
 from .views.chat_view import ChatView
 from pangolin_app_core.app_managers.pangolin_manager import PangolinManager
-from .guardrail.confirm_tool_guardrail import ConfirmToolGuardrail
 
 def run_pangolin_desktop(
         app_manager: PangolinManager | None = None,
@@ -22,7 +21,6 @@ def run_pangolin_desktop(
     port -> port
     kwargs passes through other options
     '''
-    app_manager.guardrail_registry.register_manager('tool approval', ConfirmToolGuardrail)
     _ = ChatView(app_manager if app_manager else PangolinManager())
 
     ui.run(
@@ -31,5 +29,5 @@ def run_pangolin_desktop(
         reconnect_timeout=reconnect_timeout,
         host='127.0.0.1' if local_only else '0.0.0.0',
         port=port,
-        storage_secret='my-strong-storage-secret',
+        storage_secret='my-strong-storage-secret', #required for storing the TTS voice selection on the client browser side.
         **kwargs)
