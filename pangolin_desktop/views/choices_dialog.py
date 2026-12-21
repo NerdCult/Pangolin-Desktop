@@ -1,13 +1,17 @@
 # Copyright (c) 2026 Gene B. Denney. All Rights Reserved.
 
+import logging
 from nicegui import ui
 from .confirm_dialog import ConfirmDialog
+
+LOGGER = logging.getLogger(__name__)
 
 class ChoicesDialog:
     '''
     helper dialog to let the user select an option from a series of choices
     '''
     def __init__(self, choices: list[str], on_confirm: callable[str], on_cancel: callable, on_delete_choice: callable[str] | None = None, label: str = 'Make a selection:'):
+        LOGGER.info(f'init choices dialog with {len(choices)} choices')
         self._dialog = ui.dialog().props('persistent id=choices-dialog').classes('pd-dialog')
         self._on_confirm = on_confirm
         self._on_cancel = on_cancel
@@ -19,6 +23,10 @@ class ChoicesDialog:
             self._column = ui.column().props('id=choices-column')
 
     def _build_dialog(self):
+        '''
+        build the dialog view
+        '''
+        LOGGER.debug('building choices dialog')
         self._column.clear()
         def choice_changed(value):
             self._chosen = value.value
@@ -35,6 +43,10 @@ class ChoicesDialog:
 
 
     def _confirm(self):
+        '''
+        handle user confirmation of selection
+        '''
+        LOGGER.debug('choices dialog confirm')
         try:
             self._on_confirm(self._chosen)
             self._dialog.close()
@@ -43,6 +55,10 @@ class ChoicesDialog:
 
     
     def _cancel(self):
+        '''
+        handle user canceling selection
+        '''
+        LOGGER.debug('choices dialog cancel')
         try:
             self._on_cancel()
             self._dialog.close()
@@ -50,6 +66,10 @@ class ChoicesDialog:
             ui.notification(e, color='red')
 
     def _delete(self):
+        '''
+        handle user deleting selection
+        '''
+        LOGGER.debug('choices dialog delete')
         def on_yes():
             self._on_delete(self._chosen)
             new_set = [c for c in self._choices if c != self._chosen]
@@ -65,5 +85,9 @@ class ChoicesDialog:
         conf_dia.open()
 
     def open(self):
+        '''
+        open the choices dialog
+        '''
+        LOGGER.debug('openning choices dialog')
         self._build_dialog()
         self._dialog.open()

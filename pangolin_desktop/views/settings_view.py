@@ -1,5 +1,6 @@
 # Copyright (c) 2026 Gene B. Denney. All Rights Reserved.
 
+import logging
 from nicegui import ui
 from pathlib import Path
 from pangolin_app_core.core.interfaces.app_manager import AppManager
@@ -11,6 +12,8 @@ from .toolbox_settings_form import ToolboxSettingsForm
 from .guardrail_settings_form import GuardrailSettingsForm
 from .confirm_dialog import ConfirmDialog
 from .choices_dialog import ChoicesDialog
+
+LOGGER = logging.getLogger(__name__)
 
 class SettingsView():
     ''' main settings view for loading, saving, and applying session configurations'''
@@ -29,13 +32,14 @@ class SettingsView():
         '''
         clear the dialog and generate the view from the current config
         '''
+        LOGGER.info('rebuilding settings view')
         self.dialog.clear()
         with self.dialog:
             with ui.column().classes('settings-main-column').props('id=settings-main-column'):
                 self._build_agent_config_tab()
     
                 with ui.row().classes('settings-buttons-row').props('id=settings-btn-row'):
-                        ui.button(None, on_click=self.present_config_files).props('flat id=load-config-btn').classes('pd-button load-button') 
+                        ui.button(None, on_click=self.show_config_files).props('flat id=load-config-btn').classes('pd-button load-button') 
                         ui.button(None, on_click=self.save_button_handler).props('flat id=save-config-btn').classes('pd-button save-button') 
                         ui.button(None, on_click=self.apply).props('flat id=apply-config-btn').classes('pd-button apply-button') 
                         if not self._first_run:
@@ -48,6 +52,7 @@ class SettingsView():
         '''
         track the current tab so it stays when redrawing the dialog
         '''
+        LOGGER.info(f'settings tab selected {value.value}')
         self._config_tabs_selection = value.value
 
     def open(self):
@@ -55,6 +60,7 @@ class SettingsView():
         load the last_used/current config
         build the dialog and open it
         '''
+        LOGGER.info('openning settings view')
         self.read_config(None)
         self.rebuild_form()
         self.dialog.open()
@@ -63,6 +69,7 @@ class SettingsView():
         '''
         close the dialog
         '''
+        LOGGER.info('closing settings view')
         self.dialog.close()
 
     def apply(self):
@@ -70,6 +77,7 @@ class SettingsView():
         use the chat view callback to tell the chat view to create a session from the currently viewed config and connect to it.
         save the currently viewed config as last_used and close the config
         '''
+        LOGGER.info('applying config')
         try:
             self._load_config(self._config)
             self.save_config('last_used')
@@ -82,6 +90,7 @@ class SettingsView():
         '''
         build the dialog tabs
         '''
+        LOGGER.info('building settings tabs')
         self._config_tabs = ui.tabs().props('id=settings-tabs')
         with self._config_tabs:
             ui.tab(label='API', name='api').props('id=api-tab')
@@ -107,6 +116,7 @@ class SettingsView():
         save the currently viewed config
         name: used for the visible name of the config or if '' use the config name
         '''
+        LOGGER.info(f'saving config {name}')
         config_name = name if name != '' else self._config.name
         with open(self._save_path.joinpath(f'{config_name}.json'), mode='w') as config_file:
             config_file.write(self._config.to_json())
@@ -117,7 +127,9 @@ class SettingsView():
         handle the save button click event
         check if the file already exists and confirm overwrite
         '''
+        LOGGER.debug('save button handler')
         if Path(self._save_path).joinpath(f'{self._config.name}.json').exists():
+            LOGGER.debug('save file exists, confirmin overwrite')
             def on_yes():
                 self.save_config()
             def on_no():
@@ -127,10 +139,11 @@ class SettingsView():
         else:
             self.save_config(self._config.name)
 
-    def present_config_files(self):
+    def show_config_files(self):
         '''
         open dialog to let the user select a config to load one of the saved configs
         '''
+        LOGGER.debug('show config files')
         configs = [f.stem for f in Path(self._save_path).iterdir() if f.is_file() and f.stem != 'last_used']
         def on_confirm(choice: str):
             self.read_config(Path(self._save_path).joinpath(f'{choice}.json'))
@@ -145,6 +158,7 @@ class SettingsView():
         '''
         read the config file at path
         '''
+        LOGGER.info(f'read config {path}')
         if not path:
             path = Path(self._save_path).joinpath('last_used.json')
         if path.exists():

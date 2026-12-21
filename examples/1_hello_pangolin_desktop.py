@@ -4,7 +4,6 @@ import os
 from pathlib import Path
 from pangolin_desktop import run_pangolin_desktop
 from pangolin_app_core.app_managers.pangolin_manager import PangolinManager
-from pangolin_desktop.guardrail.confirm_tool_guardrail import ConfirmToolGuardrail
 
 def run() -> None:
     '''

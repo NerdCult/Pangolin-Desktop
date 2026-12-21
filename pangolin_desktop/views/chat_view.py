@@ -3,7 +3,7 @@
 from typing import Any
 from nicegui import ui, app
 from PIL import Image
-import io, base64, asyncio
+import io, base64, asyncio, logging
 from threading import Event
 from pathlib import Path
 from datetime import datetime
@@ -14,6 +14,8 @@ from pangolin_agent.core.interfaces import AgentRuntime, EventHandlerGuardrail
 from pangolin_agent.messages import user_record, Part
 from .settings_view import SettingsView
 from .confirm_dialog import ConfirmDialog
+
+LOGGER = logging.getLogger(__name__)
 
 class ChatView:
 
@@ -33,10 +35,17 @@ class ChatView:
         
         ui.query('.nicegui-content').classes('nicegui-reset')
         ui.dark_mode(dark_mode)
+        css = ''
+        with open(Path('./style.css')) as f:
+            css = f.read()
+
+        LOGGER.debug(f'css: \n {css}')
         ui.add_css(Path('./style.css'))
         script = ''
         with open(Path('./script.js')) as f:
             script = f.read()
+
+        LOGGER.debug(f'script: \n {script}')
         ui.add_body_html(('''
             <script>\n''' + script + '''\n
             </script>
@@ -46,12 +55,14 @@ class ChatView:
         self._msg_to_speak = ''
 
         with ui.image(Path('./background.jpg')).classes('background-image').props('fit=contain id=background-image'):
+            LOGGER.debug('creating background and spinner')
             self._main_column = ui.column().classes('main-column').props('id=main-column')
             self._spinner = ui.spinner(type='hourglass', color='blue', size='10em').classes('absolute-center').props('id=spinner')
             self._spinner.set_visibility(False)
         with self._main_column:
             self._header = ui.row().classes('chat-header-row')
             with self._header:
+                LOGGER.debug('creating header')
                 self.settings_btn = ui.button(None, on_click=self._open_settings).classes('pd-button settings-button').props('flat').props('id=settings-btn')
                 self._session_summary_label = ui.label(self._get_session_summary() if self._config else 'session not set').props('id=session-summary-label')
 
@@ -59,9 +70,11 @@ class ChatView:
             self._chat_column = ui.column().classes("chat-column chat-scroll-container").props('id=chat-column')
 
             # Input row - stays at bottom, doesn't shrink
+            LOGGER.debug('creating upload row')
             self._upload_row = ui.row().classes('upload-row').props('id=upload-row')
             with self._upload_row:
                 async def _on_file_uploaded(event):
+                    LOGGER.debug('on file upload called')
                     file_type = event.file.name.split('.')[-1].lower()
                     if file_type in ['jpg', 'jpeg', 'png']:
                         self._current_attachments[event.file.name] = event.file
@@ -70,6 +83,7 @@ class ChatView:
 
                     ui.notification(f'{event.file.name} is an unsupported type')
                 def _on_removed(event):
+                    LOGGER.debug('file on removed called')
                     for filename in event.args:
                         if filename in self._current_attachments.keys():
                             self._current_attachments.pop(filename)
@@ -78,16 +92,20 @@ class ChatView:
                 self._file_add = ui.upload(on_upload=_on_file_uploaded, label='pick a file').on('removed', _on_removed, js_handler='(files) => emit(files.map(f => f.name))').props('id=file-add')
 
                 def on_voice_selected(value):
+                    LOGGER.debug(f'voice {value.value} selected')
                     app.storage.user['selected_voice'] = value.value
 
                 self._voice_select = ui.select(options=[], label='Voice').props('id=voice-select').on_value_change(on_voice_selected)
                 
                 if 'selected_voice' in app.storage.user:
+                    LOGGER.debug('previously selected voice found')
                     self._voice_select.set_value(app.storage.user['selected_voice'])
                 
             with ui.row().classes('chat-input-row'):
+                LOGGER.debug('creating input row')
                 self._attachment_btn = ui.button(None, on_click=self._toggle_show_upload).classes('attachment-button').props('flat').props('id=attachment-btn')
                 async def start_stt():
+                    LOGGER.info('starting STT')
                     try:
                         if self._speech_to_speech:
                             ui.run_javascript('cancelSpeaking()')
@@ -100,7 +118,9 @@ class ChatView:
                             self._speech_to_speech = True
                             self._sts_button.classes(add='active')
                     except Exception as e:
+                        LOGGER.error(f'STT failed: {e}')
                         ui.notify(f'STT failed: {e}', type='negative')
+
                 self._sts_button = ui.button(None, on_click=start_stt).classes('sts-button').props('flat')
                 self.input_box = ui.textarea(placeholder="Type your message (send with ctrl+enter or the send button)").props('autogrow input-style="max-height: 100px"').classes('chat-input-text-area').props('id=input-box')
                 self.send_btn = ui.button(None, on_click=self._on_send).classes('pd-button send-button').props('flat').props('id=send-btn')
@@ -165,9 +185,17 @@ class ChatView:
         self._open_settings()
 
     def _open_settings(self):
+        '''
+        open the settings dialog
+        '''
+        LOGGER.debug('opening settings')
         self.settings_dialog.open()
 
     def _show_spinner(self, show = True):
+        '''
+        show the busy spinner
+        '''
+        LOGGER.debug(f'show spinner {show}')
         with self._main_column:
             self._spinner.set_visibility(show)
 
@@ -186,6 +214,7 @@ class ChatView:
         if not self._session:
             return
         history = self._session.memory_manager.get_history()
+        LOGGER.info(f'reloading chat with {len(history)} messages')
         with self._chat_column:
             for cr in history:
                if cr.role == 'assistant' and cr.content:
@@ -228,6 +257,10 @@ class ChatView:
             ui.run_javascript("document.querySelector('.chat-scroll-container').scrollTop = document.querySelector('.chat-scroll-container').scrollHeight")
 
     def _toggle_show_upload(self, show: bool | None = None):
+        '''
+        toggle visibility of the attachment row
+        '''
+        LOGGER.debug(f'toggle show upload {show}')
         if show is not None:
             self._upload_row.set_visibility(show)
             if show:
@@ -242,20 +275,27 @@ class ChatView:
             self._upload_row.set_visibility(not self._upload_row.visible)
 
     async def _process_attachments(self):
+        '''
+        Process the uploaded attachments 
+        '''
         if self._current_attachments:
+            LOGGER.info(f'processing {len(self._current_attachments.keys())} attachments')
             retval = []
             for name in self._current_attachments.keys():
-                file = self._current_attachments[name]
-                data = await file.read()
-                image = Image.open(io.BytesIO(data))
-                image.thumbnail((self.max_image_dimensions, self.max_image_dimensions))
-                save_name = f'{Path(name).stem}_{datetime.now().strftime('%Y%m%d%h_%H%M%S')}{Path(name).suffix}'
-                image.save(Path(self._upload_dir).joinpath(save_name), format='PNG')
-                buf = io.BytesIO()
-                image.save(buf, format='PNG')
-                b64 = base64.b64encode(buf.getvalue()).decode('ascii')
-                p = Part(type='image_url', data={'media_type': 'image/png', 'base64': b64}, extra={'file_name': save_name})
-                retval.append(p)
+                try:
+                    file = self._current_attachments[name]
+                    data = await file.read()
+                    image = Image.open(io.BytesIO(data))
+                    image.thumbnail((self.max_image_dimensions, self.max_image_dimensions))
+                    save_name = f'{Path(name).stem}_{datetime.now().strftime('%Y%m%d%h_%H%M%S')}{Path(name).suffix}'
+                    image.save(Path(self._upload_dir).joinpath(save_name), format='PNG')
+                    buf = io.BytesIO()
+                    image.save(buf, format='PNG')
+                    b64 = base64.b64encode(buf.getvalue()).decode('ascii')
+                    p = Part(type='image_url', data={'media_type': 'image/png', 'base64': b64}, extra={'file_name': save_name})
+                    retval.append(p)
+                except Exception as e:
+                    LOGGER.error(f'error processing attachment {name}: {e}')
             self._current_attachments.clear()
             self._file_add.reset()
             return retval
@@ -268,6 +308,7 @@ class ChatView:
         display the users input
         invoke _send_handler
         '''
+        LOGGER.debug('building user input')
         self._reset_current()
         attachment_parts: list[Part] = await self._process_attachments()
         if self._send_handler:
@@ -298,6 +339,7 @@ class ChatView:
             
             self._toggle_show_upload(False)
             self.stop_btn.set_visibility(True)
+            LOGGER.info('sending user message')
             await self._send_handler(chat_record)
             self.stop_btn.set_visibility(False)
 
@@ -305,6 +347,7 @@ class ChatView:
         '''
         check and invoke the _interrupt_cb to interrupt the agent turn
         '''
+        LOGGER.debug('on stop called')
         if self._interrupt_cb:
             self._interrupt_cb()
 
@@ -315,6 +358,8 @@ class ChatView:
         update the chat
         connect to the session and assign the event handlers
         '''
+        LOGGER.info('loading config')
+        LOGGER.debug(f'config: \n {config.to_json()}')
         ui.timer(0, lambda: self._show_spinner(), once=True)
         self._main_loop = asyncio.get_running_loop()
         self._config = config
@@ -322,6 +367,7 @@ class ChatView:
         self._session_summary_label.set_text('LOADING')
 
         async def update():
+            LOGGER.info('updating session')
             self._session = await asyncio.to_thread(self._app_manager.make_runtime, self._config)
             self._session_summary_label.set_text(self._get_session_summary())
             if isinstance(self._session.guardrail, EventHandlerGuardrail):
@@ -329,19 +375,25 @@ class ChatView:
             self._reload_chat()
             self._wire_session()
             with self._main_column:
+                #sometimes voices don't load the first time so try twice
                 voices = await ui.run_javascript('window.getVoices()')
                 if not voices or len(voices) is 0:
                     voices = await ui.run_javascript('window.getVoices()')
+                LOGGER.debug(f'{len(voices)} voices found')
                 self._voice_select.set_options(voices)
                 if 'selected_voice' in app.storage.user:
+                    LOGGER.info('previous voice selection found')
                     self._voice_select.set_value(app.storage.user['selected_voice'])
                 ui.timer(0, lambda: self._show_spinner(False), once=True)
         
         self._main_loop.create_task(update())
 
     def speak(self, text: str):
+        LOGGER.info('speak called')
+        LOGGER.debug(f'speech text submitted {text}')
         # Escape quotes so the JS string doesn't break
         safe = text.replace("\\", "\\\\").replace("'", "\\'").replace('"', '\\"').replace("\n", " ").replace("\r", " ").replace("\t", " ").replace('`', '')
+        LOGGER.debug(f'speech text cleaned {safe}')
         voice = ''
         if 'selected_voice' in app.storage.user:
             voice = app.storage.user['selected_voice']
@@ -352,6 +404,7 @@ class ChatView:
         '''
         append the chat ui with the stream of incoming Agent Messages
         '''
+        LOGGER.debug(f'adding message {message.to_json()}')
         if message is None:
             return
         if message.behavior == 'tool_calls':
@@ -417,17 +470,21 @@ class ChatView:
         self._scroll_to_bottom()
 
     def _set_on_send(self, handler):
+        LOGGER.info('set on send')
         self._send_handler = handler
 
     def _set_on_stop(self, handler):
+        LOGGER.debug('set on stop')
         self._interrupt_cb = handler
 
     def _show_gr_dialog(self, event_message: str, on_yes: callable, on_no: callable):
+        LOGGER.info(f'showing guardrail dialog {event_message}')
         with self._chat_column:
             cd = ConfirmDialog(event_message, on_yes=on_yes, on_no=on_no)
             cd.open()
 
     def _guardrail_handler(self, event_message: str, on_yes: callable, on_no: callable):
+        LOGGER.debug(f'guardrail handler called {event_message}')
         self._pause_polling.set()
         def yes():
             self._pause_polling.clear()
@@ -445,6 +502,7 @@ class ChatView:
         '''
         connect to the session to populate the queue and set the stop and done events 
         '''
+        LOGGER.info('wiring session and view')
         self._on_stop()
         stop: Event = Event()
         done: Event = Event()

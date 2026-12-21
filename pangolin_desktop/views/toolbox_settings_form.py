@@ -1,9 +1,12 @@
 # Copyright (c) 2026 Gene B. Denney. All Rights Reserved.
 
+import logging
 from nicegui import ui
 from uuid import uuid1
 from pangolin_app_core.core.interfaces.app_manager import AppManager
 from pangolin_app_core.core.types.config import Config
+
+LOGGER = logging.getLogger(__name__)
 
 class ToolboxSettingsForm():
     def __init__(self, app_manager: AppManager, config: Config, rebuild: callable):
@@ -12,8 +15,10 @@ class ToolboxSettingsForm():
         self._column = ui.column().classes('settings-column').props('id=toolbox-settings-column')
 
         with self._column:
+            LOGGER.info('creating Toolbox settings view')
     #### toolbox selection ####
             def toolbox_changed(value):
+                LOGGER.info(f'{value.value} toolbox selected')
                 self._config.toolbox_name = value.value
                 rebuild()
 
@@ -28,10 +33,14 @@ class ToolboxSettingsForm():
             
     #### dynamically create inputs for params ####
             def update_args(name, value):
+                LOGGER.debug(f'updating toolbox arg {name} {value}')
                 self._config.toolbox_args[name] = value
 
+
+            LOGGER.debug(f'{len(params)} params found')
             for param in params:
                 name = param[0]
+                LOGGER.debug(f'param {name}')
                 if name not in self._config.toolbox_args.keys():
                     default = param[1] or ''
                     ann= param[2]

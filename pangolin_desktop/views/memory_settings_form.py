@@ -1,9 +1,12 @@
 # Copyright (c) 2026 Gene B. Denney. All Rights Reserved.
 
+import logging
 from nicegui import ui
 from uuid import uuid4
 from pangolin_app_core.core.interfaces.app_manager import AppManager
 from pangolin_app_core.core.types.config import Config
+
+LOGGER = logging.getLogger(__name__)
 
 class MemorySettingsForm():
     def __init__(self, app_manager: AppManager, config: Config, rebuild: callable):
@@ -12,8 +15,10 @@ class MemorySettingsForm():
         self._column = ui.column().classes('settings-column').props('id=memory-settings-column')
 
         with self._column:
+            LOGGER.info('creating Memory Manager settings view')
     #### memory manager selection ####
             def memory_changed(value):
+                LOGGER.info(f'{value.value} memory manager selected')
                 self._config.memory_manager_name = value.value
                 rebuild()
 
@@ -30,8 +35,10 @@ class MemorySettingsForm():
             def update_args(name, value):
                 self._config.memory_manager_args[name] = value
 
+            LOGGER.debug(f'{len(params)} params found')
             for param in params:
                 name = param[0]
+                LOGGER.debug(f'param {name}')
                 if name not in self._config.memory_manager_args.keys():
                     default = param[1]
                     ann= param[2]

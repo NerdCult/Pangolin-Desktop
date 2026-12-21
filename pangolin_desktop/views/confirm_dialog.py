@@ -1,6 +1,9 @@
 # Copyright (c) 2026 Gene B. Denney. All Rights Reserved.
 
+import logging
 from nicegui import ui
+
+LOGGER = logging.getLogger(__name__)
 
 class ConfirmDialog:
     '''
@@ -18,6 +21,10 @@ class ConfirmDialog:
                     ui.button(text=None, on_click=self._no).classes('pd-button no-button').props('flat id=confirm-no-btn')
 
     def _yes(self):
+        '''
+        handle the user confirming
+        '''
+        LOGGER.debug('confirm dialog yes')
         try:
             self._dialog.close()
             self._on_yes()
@@ -25,6 +32,10 @@ class ConfirmDialog:
             ui.notification(e, color='red')
 
     def _no(self):
+        '''
+        handle the user rejecting
+        '''
+        LOGGER.debug('confirm dialog no')
         try:
             self._dialog.close()
             self._on_no()
@@ -32,4 +43,8 @@ class ConfirmDialog:
             ui.notification(e, color='red')
 
     def open(self):
+        '''
+        open the confrim dialog
+        '''
+        LOGGER.debug('opening confirm dialog')
         self._dialog.open()
