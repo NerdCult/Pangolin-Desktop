@@ -398,6 +398,8 @@ class ChatView:
         if 'selected_voice' in app.storage.user:
             voice = app.storage.user['selected_voice']
         ui.run_javascript(f'speak("{safe}", "{voice}");')
+        for h in LOGGER.handlers:
+            h.flush()
 
 
     def add_message(self, message: AgentMessage) -> None:

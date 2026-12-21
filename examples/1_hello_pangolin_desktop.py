@@ -1,9 +1,22 @@
 # Copyright (c) 2026 Gene B. Denney. All Rights Reserved.
 
-import os
+import os, logging
 from pathlib import Path
 from pangolin_desktop import run_pangolin_desktop
 from pangolin_app_core.app_managers.pangolin_manager import PangolinManager
+
+logging.basicConfig(
+    filename='test.log',
+    level=logging.DEBUG,        # capture everything
+    format='%(asctime)s [%(levelname)s] %(name)s: %(message)s',
+    filemode='w'                # 'a' to append instead of overwrite
+)
+
+# bypass lower libraries calling logging.shutdown so logging stays active
+def _trap_shutdown(*args, **kwargs):
+    pass
+
+logging.shutdown = _trap_shutdown
 
 def run() -> None:
     '''
