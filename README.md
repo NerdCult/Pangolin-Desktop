@@ -5,7 +5,7 @@ A desktop chat interface for the [Pangolin AI Agentic library](https://github.co
 ## Requirements
 
 - Python >= 3.14
-- [`pangolin-app-core`](https://github.com/your-org/pangolin-app-core) (repo version)
+- [`pangolin-app-core`](https://github.com/your-org/pangolin-app-core) 
 - [`nicegui`](https://pypi.org/project/nicegui/) >= 1.4
 
 ## Installation
