@@ -1,7 +1,8 @@
+
 # Pangolin Desktop
 
 A desktop chat interface for the [Pangolin AI Agentic library](https://github.com/your-org/pangolin-agent), built with [NiceGUI](https://nicegui.io/). Runs in your browser as a local web app, with support for multiple LLM providers, custom tools, skills, memory, guardrails, and text-to-speech.
-
+<img width="957" height="881" alt="pangolin_desktop" src="https://github.com/user-attachments/assets/2c89bc20-d56d-402b-b1cd-55e5a416d1b7" />
 ## Requirements
 
 - Python >= 3.14
