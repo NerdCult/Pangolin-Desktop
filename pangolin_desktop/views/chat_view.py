@@ -126,7 +126,6 @@ class ChatView:
                 self.send_btn = ui.button(None, on_click=self._on_send).classes('pd-button send-button').props('flat').props('id=send-btn')
                 self.stop_btn = ui.button(None, on_click=self._on_stop).classes('pd-button stop-button').props('flat').props('id=stop-btn')
                 self.stop_btn.set_visibility(False)
-                
 
         self._toggle_show_upload(False)
         self.settings_dialog = SettingsView(app_manager, self.load_config)
@@ -190,7 +189,7 @@ class ChatView:
         '''
         LOGGER.debug('opening settings')
         self._show_spinner()
-        ui.timer(0, self.settings_dialog.open(), once=True)
+        ui.timer(0, self.settings_dialog.open, once=True)
         self._show_spinner(False)
 
     def _show_spinner(self, show = True):
@@ -202,7 +201,7 @@ class ChatView:
             with self._main_column:
                 self._spinner.set_visibility(show)
 
-        ui.timer(0, lambda: show_spinner(), once=True)
+        ui.timer(0, show_spinner, once=True)
 
     def _get_session_summary(self):
         '''
@@ -322,7 +321,7 @@ class ChatView:
             if user_input == '':
                 return
             
-            self.input_box.value = ''
+            ui.timer(0, lambda: self.input_box.set_value(''), once=True)
 
             with self._chat_column:
                 for part in attachment_parts:

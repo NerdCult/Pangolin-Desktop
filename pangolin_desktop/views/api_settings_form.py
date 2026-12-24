@@ -78,13 +78,13 @@ class ApiSettingsForm():
                     self._model_select.set_value(self._config.model)
                 else:
                      ui.notification('unable to fetch models')
-                ui.timer(0, self._spinner.set_visibility(False), once=True)
+                ui.timer(0, lambda: self._spinner.set_visibility(False), once=True)
 
             def show_spinner_and_notify():
                  self._spinner.set_visibility(True)
                  ui.notification('fetching available models from API')
 
-            ui.timer(0, show_spinner_and_notify(), once=True)
+            ui.timer(0, show_spinner_and_notify, once=True)
             ui.timer(1, update_models, once=True)
 
     #### system prompt ####
