@@ -11,7 +11,7 @@ class ApiSettingsForm():
         self._config = config
     
         with ui.column().classes('settings-column api-settings-column').props('id=settings-column'):   
-            self._spinner = ui.spinner(type='hourglass', color='blue', size='10em').classes('busy-spinner').props('id=spinner')
+            self._spinner = ui.spinner(type='hourglass', color='blue', size='10em').classes('busy-spinner').props('id=model-fetching-spinner')
             self._spinner.set_visibility(False)         
     #### session name ####
             def name_changed(value):
