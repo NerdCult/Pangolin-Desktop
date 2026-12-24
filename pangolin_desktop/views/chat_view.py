@@ -189,15 +189,20 @@ class ChatView:
         open the settings dialog
         '''
         LOGGER.debug('opening settings')
-        self.settings_dialog.open()
+        self._show_spinner()
+        ui.timer(0, self.settings_dialog.open(), once=True)
+        self._show_spinner(False)
 
     def _show_spinner(self, show = True):
         '''
         show the busy spinner
         '''
         LOGGER.debug(f'show spinner {show}')
-        with self._main_column:
-            self._spinner.set_visibility(show)
+        def show_spinner():
+            with self._main_column:
+                self._spinner.set_visibility(show)
+
+        ui.timer(0, lambda: show_spinner(), once=True)
 
     def _get_session_summary(self):
         '''
@@ -360,7 +365,7 @@ class ChatView:
         '''
         LOGGER.info('loading config')
         LOGGER.debug(f'config: \n {config.to_json()}')
-        ui.timer(0, lambda: self._show_spinner(), once=True)
+        self._show_spinner()
         self._main_loop = asyncio.get_running_loop()
         self._config = config
 
@@ -377,14 +382,14 @@ class ChatView:
             with self._main_column:
                 #sometimes voices don't load the first time so try twice
                 voices = await ui.run_javascript('window.getVoices()')
-                if not voices or len(voices) is 0:
+                if not voices or len(voices) == 0:
                     voices = await ui.run_javascript('window.getVoices()')
                 LOGGER.debug(f'{len(voices)} voices found')
                 self._voice_select.set_options(voices)
                 if 'selected_voice' in app.storage.user:
                     LOGGER.info('previous voice selection found')
                     self._voice_select.set_value(app.storage.user['selected_voice'])
-                ui.timer(0, lambda: self._show_spinner(False), once=True)
+                self._show_spinner(False)
         
         self._main_loop.create_task(update())
 

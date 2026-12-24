@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Gene B. Denney. All Rights Reserved.
 
-import re
+import re, asyncio
 from nicegui import ui
 from pangolin_app_core.core.interfaces.app_manager import AppManager
 from pangolin_app_core.core.types.config import Config
@@ -10,7 +10,9 @@ class ApiSettingsForm():
         self._app_manager = app_manager
         self._config = config
     
-        with ui.column().classes('settings-column api-settings-column').props('id=settings-column'):            
+        with ui.column().classes('settings-column api-settings-column').props('id=settings-column'):   
+            self._spinner = ui.spinner(type='hourglass', color='blue', size='10em').classes('busy-spinner').props('id=spinner')
+            self._spinner.set_visibility(False)         
     #### session name ####
             def name_changed(value):
                  val = value.sender.value
@@ -63,14 +65,27 @@ class ApiSettingsForm():
             def model_changed(value):
                  self._config.model = value.value
 
-            available_models = self._app_manager.available_models(self._config.api, self._config.url, self._config.key)
-            if available_models:
-                if self._config.model not in available_models:
-                    first = available_models[0]
-                    ui.notification(f'{self._config.model} not in available models selecting {first}')
-                    self._config.model = first
+            self._model_select = ui.select(options=[], label='model', clearable=False).classes('param-input model-select').on_value_change(model_changed).props('id=model-select')
 
-                ui.select(options=self._app_manager.available_models(self._config.api, self._config.url, self._config.key), label='model', value= self._config.model,   clearable=False).classes('param-input model-select').on_value_change(model_changed).props('id=model-select')
+            async def update_models():
+                available_models = self._app_manager.available_models(self._config.api, self._config.url, self._config.key)
+                if available_models:
+                    if self._config.model not in available_models:
+                        first = available_models[0]
+                        ui.notification(f'{self._config.model} not in available models selecting {first}')
+                        self._config.model = first
+                    self._model_select.set_options(available_models)
+                    self._model_select.set_value(self._config.model)
+                else:
+                     ui.notification('unable to fetch models')
+                ui.timer(0, self._spinner.set_visibility(False), once=True)
+
+            def show_spinner_and_notify():
+                 self._spinner.set_visibility(True)
+                 ui.notification('fetching available models from API')
+
+            ui.timer(0, show_spinner_and_notify(), once=True)
+            ui.timer(1, update_models, once=True)
 
     #### system prompt ####
             def system_prompt_changed(value):
