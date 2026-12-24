@@ -34,6 +34,7 @@ class ChatView:
             Path(__file__).parent.joinpath('icon.ico').copy(Path('./icon.ico'))
 
         app.add_static_files('/uploads', './uploads')
+        self._upload_dir = Path('./uploads')
         
         ui.query('.nicegui-content').classes('nicegui-reset')
         ui.dark_mode(dark_mode)
@@ -98,10 +99,6 @@ class ChatView:
                     app.storage.user['selected_voice'] = value.value
 
                 self._voice_select = ui.select(options=[], label='Voice').classes('voice-select').props('id=voice-select').on_value_change(on_voice_selected)
-                
-                if 'selected_voice' in app.storage.user:
-                    LOGGER.debug('previously selected voice found')
-                    self._voice_select.set_value(app.storage.user['selected_voice'])
 
             with ui.row().classes('chat-input-row').props('id=chat-input-row'):
                 LOGGER.debug('creating input row')
@@ -109,19 +106,18 @@ class ChatView:
                 async def start_stt():
                     LOGGER.info('starting STT')
                     try:
+                        ui.run_javascript('cancelSpeaking()')
                         if self._speech_to_speech:
-                            ui.run_javascript('cancelSpeaking()')
                             ui.run_javascript('stopStt()')
                             self._speech_to_speech = False
                             self._sts_button.classes(remove='active')
                         else:
-                            ui.run_javascript('cancelSpeaking()')
                             ui.run_javascript('startStt()')
                             self._speech_to_speech = True
                             self._sts_button.classes(add='active')
                     except Exception as e:
                         LOGGER.error(f'STT failed: {e}')
-                        ui.notify(f'STT failed: {e}', type='negative')
+                        ui.notification(f'STT failed: {e}', type='negative')
 
                 self._sts_button = ui.button(None, on_click=start_stt).classes('sts-button').props('flat id=sts-btn')
                 self.input_box = ui.textarea(placeholder="Type your message (send with ctrl+enter or the send button)").props('autogrow input-style="max-height: 100px"').classes('chat-input-text-area').props('id=input-box')
@@ -143,7 +139,6 @@ class ChatView:
         self._current_content = ''
         self._accordian = None
         self._current_attachments = {}
-        self._upload_dir = Path('./uploads')
         Path.mkdir(self._upload_dir, exist_ok=True)
         self._app_manager: AppManager = app_manager
         self._session: AgentRuntime | None = None
@@ -190,9 +185,7 @@ class ChatView:
         open the settings dialog
         '''
         LOGGER.debug('opening settings')
-        self._show_spinner()
         ui.timer(0, self.settings_dialog.open, once=True)
-        self._show_spinner(False)
 
     def _show_spinner(self, show = True):
         '''
@@ -315,6 +308,7 @@ class ChatView:
         invoke _send_handler
         '''
         LOGGER.debug('building user input')
+        self._on_stop()
         self._reset_current()
         attachment_parts: list[Part] = await self._process_attachments()
         if self._send_handler:

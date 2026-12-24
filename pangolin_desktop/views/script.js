@@ -7,7 +7,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 let recognition = null;
-let speaking = false;
+
 window.startStt = function () {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
@@ -26,7 +26,6 @@ window.startStt = function () {
     // append text and update the input text area
     // reset the timeout to send
     recognition.onresult = (e) => {
-        if (speaking) return;
         let interimTranscript = '';
         let finalTranscript = '';
 
