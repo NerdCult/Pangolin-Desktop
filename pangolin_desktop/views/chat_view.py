@@ -32,6 +32,8 @@ class ChatView:
             Path(__file__).parent.joinpath('background.jpg').copy(Path('./background.jpg'))
         if not Path('./icon.ico').exists():
             Path(__file__).parent.joinpath('icon.ico').copy(Path('./icon.ico'))
+
+        app.add_static_files('/uploads', './uploads')
         
         ui.query('.nicegui-content').classes('nicegui-reset')
         ui.dark_mode(dark_mode)

@@ -36,7 +36,7 @@ Then run:
 python run.py
 ```
 
-The app opens at `http://127.0.0.1:8080` by default.
+The app opens at `http://127.0.0.1:8080` by default. Recommend using Chrome. 
 
 ## Custom App Manager (Recommended for Real Use)
 
