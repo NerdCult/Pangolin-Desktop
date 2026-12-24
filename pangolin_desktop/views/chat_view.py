@@ -33,8 +33,9 @@ class ChatView:
         if not Path('./icon.ico').exists():
             Path(__file__).parent.joinpath('icon.ico').copy(Path('./icon.ico'))
 
-        app.add_static_files('/uploads', './uploads')
         self._upload_dir = Path('./uploads')
+        Path.mkdir(self._upload_dir, exist_ok=True)
+        app.add_static_files('/uploads', './uploads')
         
         ui.query('.nicegui-content').classes('nicegui-reset')
         ui.dark_mode(dark_mode)
@@ -139,7 +140,6 @@ class ChatView:
         self._current_content = ''
         self._accordian = None
         self._current_attachments = {}
-        Path.mkdir(self._upload_dir, exist_ok=True)
         self._app_manager: AppManager = app_manager
         self._session: AgentRuntime | None = None
         self._queue = asyncio.Queue()
