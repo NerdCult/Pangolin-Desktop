@@ -17,8 +17,6 @@ pip install pangolin-desktop
 
 ## Quick Start
 
-Create a `run.py` next to the `pangolin_desktop` package:
-
 ```python
 import os
 from pathlib import Path
