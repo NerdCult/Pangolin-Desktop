@@ -1,11 +1,12 @@
 HELP_STR = """
+### Pangolin Desktop Quick Guide
+More Complete documentation at [Pangolin Desktop Wiki](https://github.com/NerdCult/Pangolin-Desktop/wiki)
+
 Pangolin Desktop uses full session saves in order to facilitate the use of the Pangolin Agent library, which allows for the development of custom management for memory, skills, tools, and guardrails.
 
 When you **Apply** a session config it will be saved as the **Last Used** which will be the session that shows in the settings window when you open the app in subsequent use.
 
 Alternatively, you can also save a session as **default** and the app will open directly to that session in subsequent use.
-
-More Complete documentation at [Pangolin Desktop Wiki](https://github.com/NerdCult/Pangolin-Desktop/wiki)
 
 1. Set a unique and informative session name
 2. Select the API protocol you want to use

@@ -32,7 +32,7 @@ class MemorySettingsForm():
                 
             ui.select(options=self._app_manager.available_memory_managers(), label='memory manager', value= self._config.memory_manager_name, clearable=False).classes('param-input memory-select').on_value_change(memory_changed).props('id=memory-select')
 
-            inform_dialog = InformDialog('```' + doc_str + '```' if doc_str else '')
+            inform_dialog = InformDialog('```\nSELECTED MANGER INIT DOC STRING: \n' + doc_str + '\n```' if doc_str else '')
             ui.button(text=None, on_click=inform_dialog.open).props('flat id=memory-inform-btn').classes('pd-button memory-inform-btn')
             
     #### dynamically create inputs for params ####

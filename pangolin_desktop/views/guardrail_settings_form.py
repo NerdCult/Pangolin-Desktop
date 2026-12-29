@@ -32,7 +32,7 @@ class GuardrailSettingsForm():
 
             ui.select(options=self._app_manager.available_guardrails(), label='guardrail', value= self._config.guardrail_name, clearable=False).classes('param-input guardrail-select').on_value_change(guardrail_changed).props('id=guardrail-select')
             
-            inform_dialog = InformDialog('```' + doc_str + '```' if doc_str else '')
+            inform_dialog = InformDialog('```\nSELECTED MANGER INIT DOC STRING: \n' + doc_str + '\n```' if doc_str else '')
             ui.button(text=None, on_click=inform_dialog.open).props('flat id=guardrail-inform-btn').classes('pd-button guardrail-inform-btn')
             
     #### dynamically create inputs for params ####
