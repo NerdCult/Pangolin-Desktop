@@ -210,6 +210,13 @@ pre code {
     width: 100%;
 }
 
+.inform-markdown {
+    width: 100%;
+    flex-grow: 1;
+    overflow-y: auto;
+
+}
+
 .user-message {
     align-self: flex-end;
     background-color: #1f2124;
@@ -281,6 +288,40 @@ pre code {
     height: 95vh;
     min-height: 0;
     color: white
+}
+
+.session-inform-btn::after {
+    content: '?';
+}
+
+.memory-inform-btn::after {
+    content: '?';
+}
+
+.skills-inform-btn::after {
+    content: '?';
+}
+
+.toolbox-inform-btn::after {
+    content: '?';
+}
+
+.guardrail-inform-btn::after {
+    content: '?';
+}
+
+.inform-close-btn::after {
+    content: 'close';
+}
+
+.inform-dialog-row {
+    width: 100%;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    height: auto;
+    min-height: 0;
 }
 
 .settings-buttons-row {    

@@ -24,7 +24,7 @@ class SettingsView():
         self._load_config = load_config
         self._config_tabs = None
         self._config_tabs_selection = 'api'
-        self._first_run = True
+        self.first_run = True
 
         self.dialog = ui.dialog().props('persistent id=settings-dialog').classes('pd-dialog settings-dialog')
 
@@ -42,7 +42,7 @@ class SettingsView():
                         ui.button(None, on_click=self.show_config_files).props('flat id=load-config-btn').classes('pd-button load-button') 
                         ui.button(None, on_click=self.save_button_handler).props('flat id=save-config-btn').classes('pd-button save-button') 
                         ui.button(None, on_click=self.apply).props('flat id=apply-config-btn').classes('pd-button apply-button') 
-                        if not self._first_run:
+                        if not self.first_run:
                             ui.button(None, on_click=self.dialog.close).props('flat id=close-settings-btn').classes('pd-button close-settings-button') 
 
         self._config_tabs.set_value(self._config_tabs_selection)
@@ -81,7 +81,7 @@ class SettingsView():
         try:
             self._load_config(self._config)
             self.save_config('last_used')
-            self._first_run = False
+            self.first_run = False
             self.dialog.close()
         except Exception as e:
             ui.notification(e, color='red')

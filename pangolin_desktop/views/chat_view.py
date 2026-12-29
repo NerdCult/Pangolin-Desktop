@@ -177,8 +177,13 @@ class ChatView:
             return False
             
         ui.timer(0.1, poll) # yield enough delay in timer to make sure the web sockets and other event loop events can keep the app alive
-        
-        self._open_settings()
+
+        def check_default():
+            if self._load_default_session(): 
+                self.settings_dialog.first_run = False
+            else:
+                self._open_settings()
+        ui.timer(0, check_default, once=True) 
 
     def _open_settings(self):
         '''
@@ -186,6 +191,15 @@ class ChatView:
         '''
         LOGGER.debug('opening settings')
         ui.timer(0, self.settings_dialog.open, once=True)
+
+    def _load_default_session(self):
+        default_config_path = Path.cwd().joinpath('sessions/default.json')
+        if default_config_path.exists():
+            with open(default_config_path) as f:
+                config = Config.from_json(f.read())
+                self.load_config(config)
+                return True
+        return False
 
     def _show_spinner(self, show = True):
         '''
