@@ -14,7 +14,7 @@ class ConfirmDialog:
         self._on_yes = on_yes
         self._on_no = on_no
         with self._dialog:
-            with ui.column().classes('confirm-columns').props('id=confirm-column'):
+            with ui.column().classes('confirm-column').props('id=confirm-column'):
                 ui.markdown(message).classes('pd-markdown confirm-markdown').props('id=confirm-msg-markdown')
                 with ui.row().classes('confirm-dialog-row').props('id=confirm-btn-row'):
                     ui.button(text=None, on_click=self._yes).classes('pd-button yes-button').props('flat id=confirm-yes-btn')

@@ -5,6 +5,7 @@ from nicegui import ui
 from uuid import uuid1
 from pangolin_app_core.core.interfaces.app_manager import AppManager
 from pangolin_app_core.core.types.config import Config
+from .inform_dialog import InformDialog
 
 LOGGER = logging.getLogger(__name__)
 
@@ -29,7 +30,10 @@ class ToolboxSettingsForm():
                 ui.notification(f'{self._config.toolbox_name} not in available toolboxes selecting {first}')
                 self._config.toolbox_name = first
 
-            ui.select(options=self._app_manager.available_toolboxes(), label='toolbox', value= self._config.toolbox_name, clearable=False).classes('param-input toolbox-select').on_value_change(toolbox_changed).tooltip(doc_str).props('id=toolbox-select')
+            ui.select(options=self._app_manager.available_toolboxes(), label='toolbox', value= self._config.toolbox_name, clearable=False).classes('param-input toolbox-select').on_value_change(toolbox_changed).props('id=toolbox-select')
+            
+            inform_dialog = InformDialog('```' + doc_str + '```' if doc_str else '')
+            ui.button(text=None, on_click=inform_dialog.open).props('flat id=toolbox-inform-btn').classes('pd-button toolbox-inform-btn')
             
     #### dynamically create inputs for params ####
             def update_args(name, value):

@@ -5,6 +5,7 @@ from nicegui import ui
 from uuid import uuid1
 from pangolin_app_core.core.interfaces.app_manager import AppManager
 from pangolin_app_core.core.types.config import Config
+from .inform_dialog import InformDialog
 
 LOGGER = logging.getLogger(__name__)
 
@@ -29,7 +30,10 @@ class GuardrailSettingsForm():
                 ui.notification(f'{self._config.guardrail_name} not in available guardrails selecting {first}')
                 self._config.guardrail_name = first
 
-            ui.select(options=self._app_manager.available_guardrails(), label='guardrail', value= self._config.guardrail_name, clearable=False).classes('param-input guardrail-select').on_value_change(guardrail_changed).tooltip(doc_str).props('id=guardrail-select')
+            ui.select(options=self._app_manager.available_guardrails(), label='guardrail', value= self._config.guardrail_name, clearable=False).classes('param-input guardrail-select').on_value_change(guardrail_changed).props('id=guardrail-select')
+            
+            inform_dialog = InformDialog('```' + doc_str + '```' if doc_str else '')
+            ui.button(text=None, on_click=inform_dialog.open).props('flat id=guardrail-inform-btn').classes('pd-button guardrail-inform-btn')
             
     #### dynamically create inputs for params ####
             def update_args(name, value):

@@ -216,18 +216,18 @@ class ChatView:
         LOGGER.info(f'reloading chat with {len(history)} messages')
         with self._chat_column:
             for cr in history:
-               if cr.role == 'assistant' and cr.content:
-                   for part in cr.content:
-                       if part.type == 'text':
-                           ui.markdown(part.data['text']).classes('pd-markdown assistant-message')
+                if cr.role == 'assistant' and cr.content:
+                    for part in cr.content:
+                        if part.type == 'text':
+                            ui.markdown(part.data['text']).classes('pd-markdown assistant-message')
 
-               if cr.tool_calls:
-                   for tc in cr.tool_calls:
+                if cr.tool_calls:
+                    for tc in cr.tool_calls:
                        ui.expansion(text=None).classes('tool-call-accordian')
                        ui.markdown(f'``` {str(tc)} ```').classes('pd-markdown tool-call-message')
 
-               if cr.role == 'user' and cr.content:
-                   for part in cr.content:
+                if cr.role == 'user' and cr.content:
+                    for part in cr.content:
                         if part.type == 'image_url':
                             def open_big(src: str):
                                 with ui.dialog() as dialog, ui.card().classes('user-image-container'):
@@ -511,9 +511,9 @@ class ChatView:
         done: Event = Event()
 
         async def on_send(record: ChatRecord):
-             stop.clear()
-             done.clear()
-             await self._session.handle_user_message_to_queue(record, self._queue, stop, done)
+            stop.clear()
+            done.clear()
+            await self._session.handle_user_message_to_queue(record, self._queue, stop, done)
 
         def on_interupt():
             stop.set()

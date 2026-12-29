@@ -5,6 +5,7 @@ from nicegui import ui
 from uuid import uuid4
 from pangolin_app_core.core.interfaces.app_manager import AppManager
 from pangolin_app_core.core.types.config import Config
+from .inform_dialog import InformDialog
 
 LOGGER = logging.getLogger(__name__)
 
@@ -29,7 +30,10 @@ class MemorySettingsForm():
                 ui.notification(f'{self._config.memory_manager_name} not in available memory managers selecting {first}')
                 self._config.memory_manager_name = first
                 
-            ui.select(options=self._app_manager.available_memory_managers(), label='memory manager', value= self._config.memory_manager_name, clearable=False).classes('param-input memory-select').on_value_change(memory_changed).tooltip(doc_str).props('id=memory-select')
+            ui.select(options=self._app_manager.available_memory_managers(), label='memory manager', value= self._config.memory_manager_name, clearable=False).classes('param-input memory-select').on_value_change(memory_changed).props('id=memory-select')
+
+            inform_dialog = InformDialog('```' + doc_str + '```' if doc_str else '')
+            ui.button(text=None, on_click=inform_dialog.open).props('flat id=memory-inform-btn').classes('pd-button memory-inform-btn')
             
     #### dynamically create inputs for params ####
             def update_args(name, value):

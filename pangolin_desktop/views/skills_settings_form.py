@@ -5,6 +5,7 @@ from nicegui import ui
 from uuid import uuid1
 from pangolin_app_core.core.interfaces.app_manager import AppManager
 from pangolin_app_core.core.types.config import Config
+from .inform_dialog import InformDialog
 
 LOGGER = logging.getLogger(__name__)
 
@@ -28,7 +29,10 @@ class SkillsSettingsForm():
                 self._config.skill_manager_name = first
                 
                 
-            ui.select(options=self._app_manager.available_skills_managers(), label='skill manager', value= self._config.skill_manager_name, clearable=False).classes('param-input skills-select').on_value_change(skill_changed).tooltip(doc_str).props('id=skill-select')
+            ui.select(options=self._app_manager.available_skills_managers(), label='skill manager', value= self._config.skill_manager_name, clearable=False).classes('param-input skills-select').on_value_change(skill_changed).props('id=skill-select')
+            
+            inform_dialog = InformDialog('```' + doc_str + '```' if doc_str else '')
+            ui.button(text=None, on_click=inform_dialog.open).props('flat id=skills-inform-btn').classes('pd-button skills-inform-btn')
             
     #### dynamically create inputs for params ####
             def update_args(name, value):

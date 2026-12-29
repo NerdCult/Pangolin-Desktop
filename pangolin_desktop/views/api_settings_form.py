@@ -1,9 +1,11 @@
 # Copyright (c) 2026 Gene B. Denney. All Rights Reserved.
 
-import re, asyncio
+import re
 from nicegui import ui
 from pangolin_app_core.core.interfaces.app_manager import AppManager
 from pangolin_app_core.core.types.config import Config
+from .inform_dialog import InformDialog
+from .help_str import HELP_STR
 
 class ApiSettingsForm():
     def __init__(self, app_manager: AppManager, config: Config, rebuild: callable):
@@ -15,16 +17,19 @@ class ApiSettingsForm():
             self._spinner.set_visibility(False)         
     #### session name ####
             def name_changed(value):
-                 val = value.sender.value
-                 cleaned = re.sub(r'[^a-zA-Z0-9 _-]', '', val)
-                 if cleaned != val:
-                      val = cleaned
-                      ui.notification('Invalid characters removed')
-                      self._name_input.value = val
+                val = value.sender.value
+                cleaned = re.sub(r'[^a-zA-Z0-9 _-]', '', val)
+                if cleaned != val:
+                    val = cleaned
+                    ui.notification('Invalid characters removed')
+                    self._name_input.value = val
 
-                 self._config.name = val
+                self._config.name = val
 
             self._name_input = ui.input(label='session name', value=self._config.name).classes('param-input session-name-input').on('keydown.enter', lambda e: name_changed(e)).on('blur',  lambda e: name_changed(e)).props('id=name-input')
+
+            inform_dialog = InformDialog(HELP_STR)
+            ui.button(text=None, on_click=inform_dialog.open).props('flat id=session-inform-btn').classes('pd-button session-inform-btn')
 
     #### api ####
             def api_changed(value):
@@ -43,16 +48,16 @@ class ApiSettingsForm():
 
     #### url ####
             def url_changed(value):
-                 self._config.url = value.sender.value
-                 rebuild()
+                self._config.url = value.sender.value
+                rebuild()
 
             if 'url' in [name for name, _ in self._app_manager.runtime_factory_args(self._config.api)]:
                 ui.input(label='url', value=self._config.url).classes('param-input url-input').on('keydown.enter', lambda e: url_changed(e)).on('blur',  lambda e: url_changed(e)).props('id=url-input')
 
     #### api key ####
             def key_changed(value):
-                 self._config.key =  value.value
-                 rebuild()
+                self._config.key =  value.value
+                rebuild()
 
             if not self._config.key in self._app_manager.available_keys():
                 first = self._app_manager.available_keys()[0]
@@ -63,7 +68,7 @@ class ApiSettingsForm():
 
     #### models ####
             def model_changed(value):
-                 self._config.model = value.value
+                self._config.model = value.value
 
             self._model_select = ui.select(options=[], label='model', clearable=False).classes('param-input model-select').on_value_change(model_changed).props('id=model-select')
 
@@ -77,12 +82,12 @@ class ApiSettingsForm():
                     self._model_select.set_options(available_models)
                     self._model_select.set_value(self._config.model)
                 else:
-                     ui.notification('unable to fetch models')
+                    ui.notification('unable to fetch models')
                 ui.timer(0, lambda: self._spinner.set_visibility(False), once=True)
 
             def show_spinner_and_notify():
-                 self._spinner.set_visibility(True)
-                 ui.notification('fetching available models from API')
+                self._spinner.set_visibility(True)
+                ui.notification('fetching available models from API')
 
             ui.timer(0, show_spinner_and_notify, once=True)
             ui.timer(1, update_models, once=True)
@@ -95,18 +100,18 @@ class ApiSettingsForm():
 
     #### max tokens ####
             def max_tokens_changed(value):
-                 self._config.max_tokens = value.sender.value                 
+                self._config.max_tokens = value.sender.value                 
             
             ui.input(label='max tokens (client side for submission)', value=self._config.max_tokens).classes('param-input max-tokens-input').on('keydown.enter', lambda e: max_tokens_changed(e)).on('blur',  lambda e: max_tokens_changed(e)).props('id=max-tokens-input')
 
     #### max rounds ####
             def max_rounds_changed(value):
-                 self._config.max_rounds = value.sender.value                 
+                self._config.max_rounds = value.sender.value                 
             
             ui.input(label='max rounds (agent loop cycles per single user input)', value=self._config.max_rounds).classes('param-input max-rounds-input').on('keydown.enter', lambda e: max_rounds_changed(e)).on('blur',  lambda e: max_rounds_changed(e)).props('id=max-rounds-input')
 
     #### api kwargs ####
             def api_kwargs_changed(value):
-                             self._config.api_kwargs = value.sender.value
+                self._config.api_kwargs = value.sender.value
             
             ui.textarea(label='api kwargs (value will be evaluated as a python dict using ast.literal_eval)', value=self._config.api_kwargs).classes('param-input api-kwargs-input',).on('keydown.enter', lambda e: api_kwargs_changed(e)).on('blur',  lambda e: api_kwargs_changed(e)).props('id=api-kwargs-input')
