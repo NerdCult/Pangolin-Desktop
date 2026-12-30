@@ -5,6 +5,8 @@ from nicegui import ui
 from pathlib import Path
 from pangolin_app_core.app_managers.pangolin_manager import PangolinManager
 from pangolin_app_core.core.types.config import Config
+
+from pangolin_desktop.utils.config_helper import ConfigHelper
 from .api_settings_form import ApiSettingsForm
 from .memory_settings_form import MemorySettingsForm
 from .skills_settings_form import SkillsSettingsForm
@@ -17,9 +19,10 @@ LOGGER = logging.getLogger(__name__)
 
 class SettingsView():
     ''' main settings view for loading, saving, and applying session configurations'''
-    def __init__(self, app_manager: PangolinManager, load_config: callable):
+    def __init__(self, app_manager: PangolinManager, config_helper : ConfigHelper, load_config: callable):
         self._save_path = Path.cwd().joinpath(f'sessions')
         self._save_path.mkdir(parents=True, exist_ok=True)
+        self._config_helper = config_helper
         self._app_manager = app_manager
         self._load_config = load_config
         self._config_tabs = None
@@ -116,10 +119,7 @@ class SettingsView():
         save the currently viewed config
         name: used for the visible name of the config or if '' use the config name
         '''
-        LOGGER.info(f'saving config {name}')
-        config_name = name if name != '' else self._config.name
-        with open(self._save_path.joinpath(f'{config_name}.json'), mode='w') as config_file:
-            config_file.write(self._config.to_json())
+        self._config_helper.save_config(name=name)
         ui.notification(f'{self._config.name} saved successfully {f'as {name}' if name != self._config.name and name != '' else ''}', close_button=True)
 
     def save_button_handler(self):
@@ -144,7 +144,7 @@ class SettingsView():
         open dialog to let the user select a config to load one of the saved configs
         '''
         LOGGER.debug('show config files')
-        configs = [f.stem for f in Path(self._save_path).iterdir() if f.is_file() and f.stem != 'last_used']
+        configs = self._config_helper.get_config_names()
         def on_confirm(choice: str):
             self.read_config(Path(self._save_path).joinpath(f'{choice}.json'))
         def on_cancel():
@@ -159,29 +159,5 @@ class SettingsView():
         read the config file at path
         '''
         LOGGER.info(f'read config {path}')
-        if not path:
-            path = Path(self._save_path).joinpath('last_used.json')
-        if path.exists():
-            with open(path, mode='r') as config_file:
-                self._config = Config.from_json(config_file.read())
-        else:
-            self._config = Config(
-                name='default',
-                api='',
-                url='',
-                key='',
-                model='',
-                system_prompt='',
-                api_kwargs='{}',
-                max_tokens=8000,
-                max_rounds=10,
-                memory_manager_name='',
-                memory_manager_args={},
-                skill_manager_name='',
-                skill_manager_args={},
-                toolbox_name='',
-                toolbox_args={},
-                guardrail_name='',
-                guardrail_args={}
-            )
+        self._config = self._config_helper.read_config(path=path)
         self.rebuild_form()

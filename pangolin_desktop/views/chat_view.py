@@ -14,6 +14,7 @@ from pangolin_agent.core.interfaces import AgentRuntime, EventHandlerGuardrail
 from pangolin_agent.messages import user_record, Part
 from .settings_view import SettingsView
 from .confirm_dialog import ConfirmDialog
+from ..utils.config_helper import ConfigHelper
 
 LOGGER = logging.getLogger(__name__)
 
@@ -57,6 +58,8 @@ class ChatView:
             <script>\n''' + script + '''\n
             </script>
             '''))
+
+        self._config_helper = ConfigHelper(Path('./sessions'))
         self._config: Config | None = None
         self._speech_to_speech = False
         self._msg_to_speak = ''
@@ -130,7 +133,7 @@ class ChatView:
                 self.stop_btn.set_visibility(False)
 
         self._toggle_show_upload(False)
-        self.settings_dialog = SettingsView(app_manager, self.load_config)
+        self.settings_dialog = SettingsView(app_manager, self._config_helper, self.load_config)
         self.auto_collapse_accordian = True
         self.auto_scroll = True
         self.show_thinking = True
@@ -210,12 +213,10 @@ class ChatView:
         '''
         Check for an load the 'default' session. return True if found and loaded, False if not found
         '''
-        default_config_path = Path.cwd().joinpath('sessions/default.json')
-        if default_config_path.exists():
-            with open(default_config_path) as f:
-                config = Config.from_json(f.read())
-                self.load_config(config)
-                return True
+        if self._config_helper.config_exists('default'):
+            config = self._config_helper.read_config('default')
+            self.load_config(config)
+            return True
         return False
 
     def _show_spinner(self, show = True):
