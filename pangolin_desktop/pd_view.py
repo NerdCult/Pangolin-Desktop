@@ -12,10 +12,8 @@ def run_pangolin_desktop(
         port: int = 8080,
         **kwargs):
     '''
-    Assigns app_manager to the Pangolin Desktop ChatView or a default PangolinManger instantiation.
+    Assigns app_manager to the Pangolin Desktop ChatView or a default PangolinManager instantiation.
     The rest of the params are passed to nicegui.ui.run()
-    native -> native
-    auto_open_browser -> show
     local_only -> sets host to 127.0.0.1 else 0.0.0.0
     reconnect_timeout -> reconnect_timeout
     port -> port

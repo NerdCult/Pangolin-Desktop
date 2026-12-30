@@ -3,7 +3,7 @@
 import logging
 from nicegui import ui
 from pathlib import Path
-from pangolin_app_core.core.interfaces.app_manager import AppManager
+from pangolin_app_core.app_managers.pangolin_manager import PangolinManager
 from pangolin_app_core.core.types.config import Config
 from .api_settings_form import ApiSettingsForm
 from .memory_settings_form import MemorySettingsForm
@@ -17,7 +17,7 @@ LOGGER = logging.getLogger(__name__)
 
 class SettingsView():
     ''' main settings view for loading, saving, and applying session configurations'''
-    def __init__(self, app_manager: AppManager, load_config: callable):
+    def __init__(self, app_manager: PangolinManager, load_config: callable):
         self._save_path = Path.cwd().joinpath(f'sessions')
         self._save_path.mkdir(parents=True, exist_ok=True)
         self._app_manager = app_manager

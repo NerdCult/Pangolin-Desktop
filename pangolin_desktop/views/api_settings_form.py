@@ -2,14 +2,14 @@
 
 import re
 from nicegui import ui
-from pangolin_app_core.core.interfaces.app_manager import AppManager
+from pangolin_app_core.app_managers.pangolin_manager import PangolinManager
 from pangolin_app_core.core.types.config import Config
 from .inform_dialog import InformDialog
 from .add_key_dialog import AddKeyDialog
 from .help_str import HELP_STR
 
 class ApiSettingsForm():
-    def __init__(self, app_manager: AppManager, config: Config, rebuild: callable):
+    def __init__(self, app_manager: PangolinManager, config: Config, rebuild: callable):
         self._app_manager = app_manager
         self._config = config
     

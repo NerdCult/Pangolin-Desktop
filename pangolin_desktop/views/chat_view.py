@@ -3,11 +3,11 @@
 from typing import Any
 from nicegui import ui, app
 from PIL import Image
-import io, base64, asyncio, logging
+import io, base64, asyncio, logging, json
 from threading import Event
 from pathlib import Path
 from datetime import datetime
-from pangolin_app_core.core.interfaces.app_manager import AppManager
+from pangolin_app_core.app_managers.pangolin_manager import PangolinManager
 from pangolin_app_core.core.types.config import Config
 from pangolin_agent.messages import AgentMessage, ChatRecord
 from pangolin_agent.core.interfaces import AgentRuntime, EventHandlerGuardrail
@@ -21,10 +21,10 @@ class ChatView:
 
     def __init__(
             self, 
-            app_manager: AppManager,  
+            app_manager: PangolinManager,  
             dark_mode: bool = True) -> None:
         '''
-        Attaches a NiceGUI front end to a Pangolin App Core AppManager instance
+        Attaches a NiceGUI front end to a Pangolin App Core PangolinManager instance
         '''
             
         if not Path('./style.css').exists():
@@ -143,12 +143,13 @@ class ChatView:
         self._current_content = ''
         self._accordian = None
         self._current_attachments = {}
-        self._app_manager: AppManager = app_manager
+        self._app_manager: PangolinManager = app_manager
         self._session: AgentRuntime | None = None
         self._queue = asyncio.Queue()
         self._pause_polling = Event()
 
-        #### create queue polling to pull AgentMessages and populate the chat view
+        self._load_keys()
+
         def poll():
             ''''
             pull messages off the queue and concate by message type 
@@ -194,6 +195,16 @@ class ChatView:
         '''
         LOGGER.debug('opening settings')
         ui.timer(0, self.settings_dialog.open, once=True)
+        
+    def _load_keys(self):
+        path = Path.cwd().joinpath('keys.json')
+        if path.exists():
+            with open(path) as f:
+                keys_str = f.read()
+                keys = json.loads(keys_str)
+                LOGGER.info(f'{len(keys)} keys loaded')
+                for name, key in keys.items():
+                    self._app_manager.key_registry.register_key(name, key['type'], key['value'])
 
     def _load_default_session(self):
         '''
@@ -381,6 +392,7 @@ class ChatView:
         LOGGER.info('loading config')
         LOGGER.debug(f'config: \n {config.to_json()}')
         self._show_spinner()
+        self._load_keys()
         self._main_loop = asyncio.get_running_loop()
         self._config = config
 

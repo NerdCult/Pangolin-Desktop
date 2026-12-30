@@ -3,14 +3,14 @@
 import logging
 from nicegui import ui
 from uuid import uuid1
-from pangolin_app_core.core.interfaces.app_manager import AppManager
+from pangolin_app_core.app_managers.pangolin_manager import PangolinManager
 from pangolin_app_core.core.types.config import Config
 from .inform_dialog import InformDialog
 
 LOGGER = logging.getLogger(__name__)
 
 class ToolboxSettingsForm():
-    def __init__(self, app_manager: AppManager, config: Config, rebuild: callable):
+    def __init__(self, app_manager: PangolinManager, config: Config, rebuild: callable):
         self._app_manager = app_manager
         self._config = config
         self._column = ui.column().classes('settings-column toolbox-settings-column').props('id=toolbox-settings-column')
@@ -32,7 +32,7 @@ class ToolboxSettingsForm():
 
             ui.select(options=self._app_manager.available_toolboxes(), label='toolbox', value= self._config.toolbox_name, clearable=False).classes('param-input toolbox-select').on_value_change(toolbox_changed).props('id=toolbox-select')
             
-            inform_dialog = InformDialog('```\nSELECTED MANGER INIT DOC STRING: \n' + doc_str + '\n```' if doc_str else '')
+            inform_dialog = InformDialog('```\nSELECTED MANAGER INIT DOC STRING: \n' + doc_str + '\n```' if doc_str else '')
             ui.button(text=None, on_click=inform_dialog.open).props('flat id=toolbox-inform-btn').classes('pd-button toolbox-inform-btn')
             
     #### dynamically create inputs for params ####

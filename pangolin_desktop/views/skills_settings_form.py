@@ -3,14 +3,14 @@
 import logging
 from nicegui import ui
 from uuid import uuid1
-from pangolin_app_core.core.interfaces.app_manager import AppManager
+from pangolin_app_core.app_managers.pangolin_manager import PangolinManager
 from pangolin_app_core.core.types.config import Config
 from .inform_dialog import InformDialog
 
 LOGGER = logging.getLogger(__name__)
 
 class SkillsSettingsForm():
-    def __init__(self, app_manager: AppManager, config: Config, rebuild: callable):
+    def __init__(self, app_manager: PangolinManager, config: Config, rebuild: callable):
         self._app_manager = app_manager
         self._config = config
         self._column = ui.column().classes('settings-column skills-settings-column').props('id=skill-settings-column')
@@ -31,7 +31,7 @@ class SkillsSettingsForm():
                 
             ui.select(options=self._app_manager.available_skills_managers(), label='skill manager', value= self._config.skill_manager_name, clearable=False).classes('param-input skills-select').on_value_change(skill_changed).props('id=skill-select')
             
-            inform_dialog = InformDialog('```\nSELECTED MANGER INIT DOC STRING: \n' + doc_str + '\n```'  if doc_str else '')
+            inform_dialog = InformDialog('```\nSELECTED MANAGER INIT DOC STRING: \n' + doc_str + '\n```'  if doc_str else '')
             ui.button(text=None, on_click=inform_dialog.open).props('flat id=skills-inform-btn').classes('pd-button skills-inform-btn')
             
     #### dynamically create inputs for params ####
