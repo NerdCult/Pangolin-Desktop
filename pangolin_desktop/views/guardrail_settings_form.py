@@ -27,7 +27,7 @@ class GuardrailSettingsForm():
 
             if self._config.guardrail_name not in self._app_manager.available_guardrails():
                 first = self._app_manager.available_guardrails()[0]
-                ui.notification(f'{self._config.guardrail_name} not in available guardrails selecting {first}')
+                ui.notification(f'{self._config.guardrail_name} not in available guardrails selecting {first}', close_button=True)
                 self._config.guardrail_name = first
 
             ui.select(options=self._app_manager.available_guardrails(), label='guardrail', value= self._config.guardrail_name, clearable=False).classes('param-input guardrail-select').on_value_change(guardrail_changed).props('id=guardrail-select')

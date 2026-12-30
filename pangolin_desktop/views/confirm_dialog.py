@@ -29,7 +29,7 @@ class ConfirmDialog:
             self._dialog.close()
             self._on_yes()
         except Exception as e:
-            ui.notification(e, color='red')
+            ui.notification(e, color='red', close_button=True)
 
     def _no(self):
         '''
@@ -40,7 +40,7 @@ class ConfirmDialog:
             self._dialog.close()
             self._on_no()
         except Exception as e:
-            ui.notification(e, color='red')
+            ui.notification(e, color='red', close_button=True)
 
     def open(self):
         '''

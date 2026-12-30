@@ -84,7 +84,7 @@ class SettingsView():
             self.first_run = False
             self.dialog.close()
         except Exception as e:
-            ui.notification(e, color='red')
+            ui.notification(e, color='red', close_button=True)
 
     def _build_agent_config_tab(self):
         '''
@@ -120,7 +120,7 @@ class SettingsView():
         config_name = name if name != '' else self._config.name
         with open(self._save_path.joinpath(f'{config_name}.json'), mode='w') as config_file:
             config_file.write(self._config.to_json())
-        ui.notification(f'{self._config.name} saved successfully {f'as {name}' if name != self._config.name and name != '' else ''}')
+        ui.notification(f'{self._config.name} saved successfully {f'as {name}' if name != self._config.name and name != '' else ''}', close_button=True)
 
     def save_button_handler(self):
         '''

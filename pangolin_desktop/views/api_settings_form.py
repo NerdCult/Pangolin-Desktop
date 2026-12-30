@@ -5,6 +5,7 @@ from nicegui import ui
 from pangolin_app_core.core.interfaces.app_manager import AppManager
 from pangolin_app_core.core.types.config import Config
 from .inform_dialog import InformDialog
+from .add_key_dialog import AddKeyDialog
 from .help_str import HELP_STR
 
 class ApiSettingsForm():
@@ -21,7 +22,7 @@ class ApiSettingsForm():
                 cleaned = re.sub(r'[^a-zA-Z0-9 _-]', '', val)
                 if cleaned != val:
                     val = cleaned
-                    ui.notification('Invalid characters removed')
+                    ui.notification('Invalid characters removed', close_button=True)
                     self._name_input.value = val
 
                 self._config.name = val
@@ -38,7 +39,7 @@ class ApiSettingsForm():
 
             if self._config.api not in self._app_manager.available_apis():
                 first = self._app_manager.available_apis()[0]
-                ui.notification(f'{self._config.api} not in available apis selecting {first}')
+                ui.notification(f'{self._config.api} not in available apis selecting {first}', close_button=True)
                 self._config.api = first
             
             ui.select(options=self._app_manager.available_apis(), label='API', value= self._config.api, clearable=False).classes('param-input api-select').on_value_change(api_changed).props('id=api-select')
@@ -61,10 +62,13 @@ class ApiSettingsForm():
 
             if not self._config.key in self._app_manager.available_keys():
                 first = self._app_manager.available_keys()[0]
-                ui.notification(f'{self._config.key} not in available keys selecting {first}')
+                ui.notification(f'{self._config.key} not in available keys selecting {first}', close_button=True)
                 self._config.key = first
 
             ui.select(options=self._app_manager.available_keys(), label='key', value= self._config.key, clearable=False).classes('param-input key-select').on_value_change(key_changed).props('id=key-select')
+
+            add_key_dialog = AddKeyDialog()
+            ui.button(text=None, on_click=add_key_dialog.open).props('flat id=add-key-btn').classes('pd-button add-key-btn')
 
     #### models ####
             def model_changed(value):
@@ -75,19 +79,24 @@ class ApiSettingsForm():
             async def update_models():
                 available_models = self._app_manager.available_models(self._config.api, self._config.url, self._config.key)
                 if available_models:
+                    ui.timer(0, lambda: self._model_select.set_visibility(True), once=True)
                     if self._config.model not in available_models:
                         first = available_models[0]
-                        ui.notification(f'{self._config.model} not in available models selecting {first}')
+                        ui.notification(f'{self._config.model} not in available models selecting {first}', close_button=True)
                         self._config.model = first
                     self._model_select.set_options(available_models)
+                    if self._config.model not in available_models:
+                        self._config.model = available_models[0]
                     self._model_select.set_value(self._config.model)
                 else:
-                    ui.notification('unable to fetch models')
+                    self._config.model = ''
+                    ui.notification('unable to fetch models', close_button=True)
+                    ui.timer(0, lambda: self._model_select.set_visibility(False), once=True)
                 ui.timer(0, lambda: self._spinner.set_visibility(False), once=True)
 
             def show_spinner_and_notify():
                 self._spinner.set_visibility(True)
-                ui.notification('fetching available models from API')
+                ui.notification('fetching available models from API', close_button=True)
 
             ui.timer(0, show_spinner_and_notify, once=True)
             ui.timer(1, update_models, once=True)

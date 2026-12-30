@@ -27,7 +27,7 @@ class MemorySettingsForm():
 
             if self._config.memory_manager_name not in self._app_manager.available_memory_managers():
                 first = self._app_manager.available_memory_managers()[0]
-                ui.notification(f'{self._config.memory_manager_name} not in available memory managers selecting {first}')
+                ui.notification(f'{self._config.memory_manager_name} not in available memory managers selecting {first}', close_button=True)
                 self._config.memory_manager_name = first
                 
             ui.select(options=self._app_manager.available_memory_managers(), label='memory manager', value= self._config.memory_manager_name, clearable=False).classes('param-input memory-select').on_value_change(memory_changed).props('id=memory-select')

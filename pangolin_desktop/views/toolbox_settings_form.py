@@ -27,7 +27,7 @@ class ToolboxSettingsForm():
 
             if self._config.toolbox_name not in self._app_manager.available_toolboxes():
                 first = self._app_manager.available_toolboxes()[0]
-                ui.notification(f'{self._config.toolbox_name} not in available toolboxes selecting {first}')
+                ui.notification(f'{self._config.toolbox_name} not in available toolboxes selecting {first}', close_button=True)
                 self._config.toolbox_name = first
 
             ui.select(options=self._app_manager.available_toolboxes(), label='toolbox', value= self._config.toolbox_name, clearable=False).classes('param-input toolbox-select').on_value_change(toolbox_changed).props('id=toolbox-select')

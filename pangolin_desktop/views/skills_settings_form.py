@@ -25,7 +25,7 @@ class SkillsSettingsForm():
             params, doc_str = self._app_manager.skills_init_args(self._config.skill_manager_name)
             if self._config.skill_manager_name not in self._app_manager.available_skills_managers():
                 first = self._app_manager.available_skills_managers()[0]
-                ui.notification(f'{self._config.skill_manager_name} not in available skill managers {first}')
+                ui.notification(f'{self._config.skill_manager_name} not in available skill managers {first}', close_button=True)
                 self._config.skill_manager_name = first
                 
                 

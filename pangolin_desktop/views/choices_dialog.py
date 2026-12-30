@@ -51,7 +51,7 @@ class ChoicesDialog:
             self._on_confirm(self._chosen)
             self._dialog.close()
         except Exception as e:
-            ui.notification(e, color='red')
+            ui.notification(e, color='red', close_button=True)
 
     
     def _cancel(self):
@@ -63,7 +63,7 @@ class ChoicesDialog:
             self._on_cancel()
             self._dialog.close()
         except Exception as e:
-            ui.notification(e, color='red')
+            ui.notification(e, color='red', close_button=True)
 
     def _delete(self):
         '''

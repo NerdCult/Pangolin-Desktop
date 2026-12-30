@@ -23,6 +23,9 @@ class ChatView:
             self, 
             app_manager: AppManager,  
             dark_mode: bool = True) -> None:
+        '''
+        Attaches a NiceGUI front end to a Pangolin App Core AppManager instance
+        '''
             
         if not Path('./style.css').exists():
             Path(__file__).parent.joinpath('style.css').copy(Path('./style.css'))
@@ -82,16 +85,16 @@ class ChatView:
                     file_type = event.file.name.split('.')[-1].lower()
                     if file_type in ['jpg', 'jpeg', 'png']:
                         self._current_attachments[event.file.name] = event.file
-                        ui.notification(f'{event.file.name} added to attachments')
+                        ui.notification(f'{event.file.name} added to attachments', close_button=True)
                         return
 
-                    ui.notification(f'{event.file.name} is an unsupported type')
+                    ui.notification(f'{event.file.name} is an unsupported type', close_button=True)
                 def _on_removed(event):
                     LOGGER.debug('file on removed called')
                     for filename in event.args:
                         if filename in self._current_attachments.keys():
                             self._current_attachments.pop(filename)
-                            ui.notification(f'{filename} removed from attachments')
+                            ui.notification(f'{filename} removed from attachments', close_button=True)
 
                 self._file_add = ui.upload(on_upload=_on_file_uploaded, label='pick a file').classes('file-add').props('id=file-add').on('removed', _on_removed, js_handler='(files) => emit(files.map(f => f.name))')
 
@@ -118,7 +121,7 @@ class ChatView:
                             self._sts_button.classes(add='active')
                     except Exception as e:
                         LOGGER.error(f'STT failed: {e}')
-                        ui.notification(f'STT failed: {e}', type='negative')
+                        ui.notification(f'STT failed: {e}', close_button=True)
 
                 self._sts_button = ui.button(None, on_click=start_stt).classes('sts-button').props('flat id=sts-btn')
                 self.input_box = ui.textarea(placeholder="Type your message (send with ctrl+enter or the send button)").props('autogrow input-style="max-height: 100px"').classes('chat-input-text-area').props('id=input-box')
@@ -193,6 +196,9 @@ class ChatView:
         ui.timer(0, self.settings_dialog.open, once=True)
 
     def _load_default_session(self):
+        '''
+        Check for an load the 'default' session. return True if found and loaded, False if not found
+        '''
         default_config_path = Path.cwd().joinpath('sessions/default.json')
         if default_config_path.exists():
             with open(default_config_path) as f:
@@ -403,6 +409,9 @@ class ChatView:
         self._main_loop.create_task(update())
 
     def speak(self, text: str):
+        '''
+        cleans text and speaks it using the browser built in text to speech
+        '''
         LOGGER.info('speak called')
         LOGGER.debug(f'speech text submitted {text}')
         # Escape quotes so the JS string doesn't break
@@ -487,20 +496,32 @@ class ChatView:
         self._scroll_to_bottom()
 
     def _set_on_send(self, handler):
+        '''
+        set the handler for message send events
+        '''
         LOGGER.info('set on send')
         self._send_handler = handler
 
     def _set_on_stop(self, handler):
+        '''
+        set the handler for interupt events
+        '''
         LOGGER.debug('set on stop')
         self._interrupt_cb = handler
 
     def _show_gr_dialog(self, event_message: str, on_yes: callable, on_no: callable):
+        '''
+        show a dialog to allow or deny guardrail events
+        '''
         LOGGER.info(f'showing guardrail dialog {event_message}')
         with self._chat_column:
             cd = ConfirmDialog(event_message, on_yes=on_yes, on_no=on_no)
             cd.open()
 
     def _guardrail_handler(self, event_message: str, on_yes: callable, on_no: callable):
+        '''
+        Event Handler for EventHandlerGuardrail implementations
+        '''
         LOGGER.debug(f'guardrail handler called {event_message}')
         self._pause_polling.set()
         def yes():
@@ -530,6 +551,7 @@ class ChatView:
             await self._session.handle_user_message_to_queue(record, self._queue, stop, done)
 
         def on_interupt():
+            self._queue = asyncio.Queue()
             stop.set()
 
         self._set_on_stop(on_interupt)
