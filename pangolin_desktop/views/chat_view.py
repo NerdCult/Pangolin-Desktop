@@ -274,7 +274,7 @@ class ChatView:
                             img.on('click', lambda s=img.source: open_big(s))
                         if part.type == 'text':
                            ui.markdown(part.data['text']).classes('pd-markdown user-message')
-            ui.timer(0, self._scroll_to_bottom, once=True)
+            ui.timer(1, self._scroll_to_bottom, once=True)
 
     def _reset_current(self):
         '''
