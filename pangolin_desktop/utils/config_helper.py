@@ -41,7 +41,7 @@ class ConfigHelper:
 
     def read_config(self, name):
         '''
-        read the config file at path
+        read the config file at path or returns a default config if not found
         '''
         LOGGER.info(f'read config {name}')
         path = self._configs_path.joinpath(name + '.json')

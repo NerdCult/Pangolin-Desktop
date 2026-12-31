@@ -20,14 +20,19 @@ class ApiSettingsForm():
         self._config_helper = config_helper
         self._load_config = load_config
         self._config = config
-        self._available_configs = self._config_helper.get_config_names()
+        self._available_configs = [name for name in self._config_helper.get_config_names() if name != '_default' and name !='_last_used']
     
         with ui.column().classes('settings-column api-settings-column').props('id=settings-column'):   
             self._spinner = ui.spinner(type='hourglass', color='blue', size='10em').classes('busy-spinner').props('id=model-fetching-spinner')
             self._spinner.set_visibility(False)         
     #### session name ####
-            def name_changed(value: ValueChangeEventArguments):
-                val = value.value
+            self._session_name_temp = self._config.name
+
+            def temp_change(value):
+                self._session_name_temp = value
+                
+            def name_changed():
+                val = self._session_name_temp
                 cleaned = re.sub(r'[^a-zA-Z0-9 _-]', '', val)
                 LOGGER.debug(f'new session name {val} (cleaned: {cleaned})')
                 if cleaned != val:
@@ -38,11 +43,17 @@ class ApiSettingsForm():
                     self._load_config(self._config_helper.read_config(val))
                 else:
                     LOGGER.debug(f'config {val} does not exist yet just setting current name')
-                    self._available_configs.append(val)
+                    if val not in self._available_configs:
+                        self._available_configs.append(val)
+                        self._session_select.set_options(self._available_configs)
                     self._config.name = val
+                    self._session_select.set_value(val)
 
-            self._session_select = ui.select(label='session name', options=self._available_configs, value=self._config.name, with_input=True, new_value_mode='add-unique').classes('param-input').on_value_change(name_changed)
-            #.on('keydown.enter', lambda e: name_changed(e)).on('blur',  lambda e: name_changed(e))
+            def value_changed(e):
+                temp_change(e.sender.value)
+                name_changed()
+
+            self._session_select = ui.select(label='session name', options=self._available_configs, value=self._config.name, with_input=True, new_value_mode='add-unique').classes('param-input').on('input-value', lambda e: temp_change(e.args)).on('blur',  lambda: name_changed()).on_value_change(value_changed)
 
             #self._name_input = ui.input(label='session name', value=self._config.name).classes('param-input session-name-input').on('keydown.enter', lambda e: name_changed(e)).on('blur',  lambda e: name_changed(e)).props('id=name-input')
 

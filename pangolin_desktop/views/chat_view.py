@@ -196,8 +196,10 @@ class ChatView:
         '''
         open the settings dialog
         '''
-        LOGGER.debug('opening settings')
-        ui.timer(0, self.settings_dialog.open, once=True)
+        LOGGER.debug(f'opening settings {self._config.name}')
+        if self._config:
+            ui.timer(0, lambda: self.settings_dialog.load_config(self._config.copy()), once=True)
+        ui.timer(0.1, self.settings_dialog.open, once=True)
         
     def _load_keys(self):
         path = Path.cwd().joinpath('keys.json')
@@ -399,13 +401,13 @@ class ChatView:
         self._show_spinner()
         self._load_keys()
         self._main_loop = asyncio.get_running_loop()
-        self._config = config
+        self._config = config.copy()
 
         self._session_summary_label.set_text('LOADING')
 
         async def update():
             LOGGER.info('updating session')
-            self._session = await asyncio.to_thread(self._app_manager.make_runtime, self._config)
+            self._session = await asyncio.to_thread(self._app_manager.make_runtime, self._config.copy())
             self._session_summary_label.set_text(self._get_session_summary())
             if isinstance(self._session.guardrail, EventHandlerGuardrail):
                 self._session.guardrail.set_event_handler(self._guardrail_handler)
