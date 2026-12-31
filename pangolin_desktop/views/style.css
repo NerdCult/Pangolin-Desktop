@@ -332,6 +332,10 @@ pre code {
     content: 'save';
 }
 
+.add-key-delete-btn::after {
+    content: 'delete';
+}
+
 .add-key-close-btn::after {
     content: 'close';
 }
