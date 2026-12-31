@@ -12,13 +12,13 @@ Alternatively, you can also **save as default** and the app will open directly t
 2. Select the API protocol you want to use
 3. Set the URL to the LLM providor
 4. Select the key to use. 'no key' is automatically registered to support local providers that just need a dummy key 
- or you can register your own keys in your Pangolin Desktop launch script 
+ or you can register your own keys 
 5. The available models will load once a valid URL and key are set, select the model you want
 6. Set the system prompt to set your agent's behavior
-7. Set the max tokens (this is the size of the context kept in memory on the client side)
+7. Set the max tokens (this is the size of the context kept in memory on the client side and sent to the api)
 8. Set the max rounds (this controls how many tool call loops the agent can take for a single user prompt)
-9. API Kwargs is passed through to the API handler and sent with each completion request 
-    example for Anthropic: {'cache_control':{'type': 'ephemeral'}}
+9. API Kwargs get passed through to the API handler and sent with each completion request 
+    example for Anthropic: {'cache\_control':{'type': 'ephemeral'}} or for OpenAI: {'reasoning\_effort':'none'}. **WARNING** THIS CAN BREAK REQUESTS OR CAUSE UNEXPECTED BEHAVIOR
 10. Set management for Memory, Skills, Toolbox, and Guardrails on the other tabs
 11. **Save** the session for reuse, using the load button
 12. **Apply** the session to use the current showing configuration. 

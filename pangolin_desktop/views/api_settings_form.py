@@ -80,7 +80,7 @@ class ApiSettingsForm():
                         if self._config.name in self._available_configs:
                             self._available_configs.remove(self._config.name)
                         self._session_select.set_options(self._available_configs)
-                        ui.notification(f'{self._config.name} deleted')
+                        ui.notification(f'{self._config.name} deleted', close_button=True)
                         if len(self._available_configs) > 0:
                             load_config(self._config_helper.read_config(self._available_configs[0]))
                         else:
