@@ -147,6 +147,10 @@ ChatView and runs NiceGUI
 - **Custom component registration** through `PangolinManager`
 - **Local-first** — stores data in `./db`, `./tools`, `./skills`, `./sessions` relative to your working directory
 
+## Skills and Tools
+The Pangolin Agent library has some basic tools built in and skills for how to develop your own components. Check the documentation there for how to copy those items.
+
+[Copy Pangolin Agent built in skills and tools](https://github.com/NerdCult/Pangolin-Agent#:~:text=single%20user%20input.-,Built%2Din%20resources,-The%20built%2Din).
 
 ## License
 
