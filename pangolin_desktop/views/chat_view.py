@@ -44,13 +44,13 @@ class ChatView:
         ui.query('.nicegui-content').classes('nicegui-reset')
         ui.dark_mode(dark_mode)
         css = ''
-        with open(Path('./style.css')) as f:
+        with open(Path('./style.css'), encoding='utf-8') as f:
             css = f.read()
 
         LOGGER.debug(f'css: \n {css}')
         ui.add_css(Path('./style.css'))
         script = ''
-        with open(Path('./script.js')) as f:
+        with open(Path('./script.js'), encoding='utf-8') as f:
             script = f.read()
 
         LOGGER.debug(f'script: \n {script}')
