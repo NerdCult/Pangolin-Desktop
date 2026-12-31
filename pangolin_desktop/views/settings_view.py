@@ -83,6 +83,7 @@ class SettingsView():
         '''
         LOGGER.info('applying config')
         try:
+            self._config_helper.save_config(self._config, '_last_used')
             self._load_config(self._config)
             self.first_run = False
             self.dialog.close()

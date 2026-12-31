@@ -196,7 +196,7 @@ class ChatView:
         '''
         open the settings dialog
         '''
-        LOGGER.debug(f'opening settings {self._config.name}')
+        LOGGER.debug(f'opening settings {self._config.name if self._config else 'no current config'}')
         if self._config:
             ui.timer(0, lambda: self.settings_dialog.load_config(self._config.copy()), once=True)
         ui.timer(0.1, self.settings_dialog.open, once=True)

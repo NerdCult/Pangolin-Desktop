@@ -53,6 +53,9 @@ class ApiSettingsForm():
                 temp_change(e.sender.value)
                 name_changed()
 
+            if self._config.name not in self._available_configs:
+                self._available_configs.append(self._config.name)
+
             self._session_select = ui.select(label='session name', options=self._available_configs, value=self._config.name, with_input=True, new_value_mode='add-unique').classes('param-input').on('input-value', lambda e: temp_change(e.args)).on('blur',  lambda: name_changed()).on_value_change(value_changed)
 
             with ui.row():
