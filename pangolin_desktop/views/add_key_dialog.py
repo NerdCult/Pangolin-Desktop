@@ -1,43 +1,70 @@
 # Copyright (c) 2026 Gene B. Denney. All Rights Reserved.
 
-import logging, json
+import logging, json, re
 from typing import get_args
 from nicegui import ui
-from pathlib import Path
+from pangolin_app_core.core.interfaces.key_registry import KeyRegistry
 from pangolin_app_core.registries.pangolin_key_registry import key_types
+
+from pangolin_desktop.utils.key_helper import KeyHelper
 
 LOGGER = logging.getLogger(__name__)
 
 
 class AddKeyDialog:
-    def __init__(self, on_close: callable | None = None):
-        self._key_file_path = Path.cwd().joinpath('keys.json')
-        LOGGER.info(f'using key file path {self._key_file_path}')
-        self._keys = {}
+    def __init__(self, key_registry: KeyRegistry, on_close: callable | None = None):
+        self._key_helper = KeyHelper(key_registry)
+        self._keys = []
         self._on_close = on_close
         self._key_types = list(get_args(key_types))
         self._dialog = ui.dialog().props('persistent id=add-key-dialog').classes('pd-dialog add-key-dialog')
         with self._dialog:
             with ui.column().classes('add-key-column').props('id=add-key-column'):
-                with ui.row().classes('add-key-dialog-row').props('id=saved-key-btn-row'):
-                    self._available_keys_spinner = ui.select(label='saved keys', options=[]).classes('param-input')
-                    self._delete_key_btn = ui.button(text='delete').props('flat')
-                self._name_input = ui.input(label='key name').classes('param-input')
+                self._key_name_temp = ''
+
+                def temp_change(value):
+                    self._key_name_temp = value
+
+                def name_changed():
+                    val = self._key_name_temp
+                    cleaned = re.sub(r'[^a-zA-Z0-9 _-]', '', val)
+                    LOGGER.debug(f'new key name {val} (cleaned: {cleaned})')
+                    if cleaned != val:
+                        ui.notification('Invalid characters removed', close_button=True)
+                        val = cleaned
+                    if val in self._keys:
+                        LOGGER.debug(f'loading key {val}')
+                        key = self._key_helper.get_key(val)
+                        self._type_spinner.set_value(key['type'])
+                        self._value_input.set_value(key['value'])
+                    else:
+                        LOGGER.debug(f'key {val} does not exist yet just setting current name')
+                        if val not in self._keys:
+                            self._keys.append(val)
+                            self._key_select.set_options(self._keys)
+                        if self._key_select.value != val:
+                            self._key_select.set_value(val)
+
+                def value_changed(e):
+                    temp_change(e.sender.value)
+                    name_changed()
+
+                self._key_select = ui.select(label='key name', options=self._keys, with_input=True, new_value_mode='add-unique').classes('param-input').on('input-value', lambda e: temp_change(e.args)).on('blur',  lambda: name_changed()).on_value_change(value_changed)
+
                 self._type_spinner = ui.select(label='key type', options=self._key_types, value=self._key_types[0]).classes('param-input')
                 self._value_input = ui.input(label='value').classes('param-input')
                 with ui.row().classes('add-key-dialog-row').props('id=add-key-btn-row'):
                     ui.button(text=None, on_click=self._save).classes('pd-button add-key-save-btn').props('flat id=add-key-save-btn')
+                    ui.button(text=None, on_click=self._delete).classes('pd-button add-key-delete-btn').props('flat id=add-key-delete-btn')
                     ui.button(text=None, on_click=self._close).classes('pd-button add-key-close-btn').props('flat id=add-key-close-btn')
+        
+        self._load_keys()
 
     def _load_keys(self):
-        if self._key_file_path.exists():
-            with open(self._key_file_path) as f:
-                keys_str = f.read()
-                self._keys = json.loads(keys_str)
-                LOGGER.info(f'{len(self._keys)} keys loaded')
-                if len(self._keys) > 0:
-                    self._available_keys_spinner.set_options([name for name in self._keys])
-                    self._available_keys_spinner.set_value(self._available_keys_spinner.options[0])
+        self._keys = self._key_helper.get_key_names()
+        if len(self._keys) > 0:
+            self._key_select.set_options([name for name in self._keys])
+            self._key_select.set_value(self._keys[0])
 
     def open(self):
         self._load_keys()
@@ -47,14 +74,10 @@ class AddKeyDialog:
         self._dialog.close()
 
     def _save(self):
-        key = {'name': self._name_input.value, 'type':self._type_spinner.value, 'value': self._value_input.value}
-        self._name_input.value = ''
-        self._type_spinner.value = self._key_types[0]
-        self._value_input.value = ''
-        self._keys[key['name']] = {'type':self._type_spinner.value, 'value': self._value_input.value}
-        keys_json = json.dumps(self._keys)
-        LOGGER.info(f'saving key {key['name']} to {keys_json}')
-        with open(self._key_file_path, mode='w') as f:
-            f.write(keys_json)
+        self._key_helper.save_key(self._key_select.value, self._type_spinner.value, self._value_input.value)
+        self._load_keys()
+
+    def _delete(self):
+        self._key_helper.remove_key(self._key_select.value)
         self._load_keys()
             

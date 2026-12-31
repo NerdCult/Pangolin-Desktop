@@ -2,7 +2,6 @@
 
 import re, logging
 from nicegui import ui
-from nicegui.events import ValueChangeEventArguments
 from pangolin_app_core.app_managers.pangolin_manager import PangolinManager
 from pangolin_app_core.core.types.config import Config
 
@@ -55,8 +54,6 @@ class ApiSettingsForm():
                 name_changed()
 
             self._session_select = ui.select(label='session name', options=self._available_configs, value=self._config.name, with_input=True, new_value_mode='add-unique').classes('param-input').on('input-value', lambda e: temp_change(e.args)).on('blur',  lambda: name_changed()).on_value_change(value_changed)
-
-            #self._name_input = ui.input(label='session name', value=self._config.name).classes('param-input session-name-input').on('keydown.enter', lambda e: name_changed(e)).on('blur',  lambda e: name_changed(e)).props('id=name-input')
 
             with ui.row():
                 inform_dialog = InformDialog(HELP_STR)
@@ -135,9 +132,9 @@ class ApiSettingsForm():
                 ui.notification(f'{self._config.key} not in available keys selecting {first}', close_button=True)
                 self._config.key = first
 
-            ui.select(options=self._app_manager.available_keys(), label='key', value= self._config.key, clearable=False).classes('param-input key-select').on_value_change(key_changed).props('id=key-select')
+            self._key_select = ui.select(options=self._app_manager.available_keys(), label='key', value= self._config.key, clearable=False).classes('param-input key-select').on_value_change(key_changed).props('id=key-select')
 
-            add_key_dialog = AddKeyDialog()
+            add_key_dialog = AddKeyDialog(self._app_manager.key_registry, rebuild)
             ui.button(text=None, on_click=add_key_dialog.open).props('flat id=add-key-btn').classes('pd-button add-key-btn')
 
     #### models ####
