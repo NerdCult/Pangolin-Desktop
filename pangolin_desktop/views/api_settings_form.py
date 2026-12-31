@@ -85,6 +85,7 @@ class ApiSettingsForm():
 
                 def save_as_default():
                     self._config_helper.save_config(self._config, '_default')
+                    self._config_helper.save_config(self._config, self._config.name)
                     ui.notification(f'{self._config.name} saved as _default', close_button=True)
 
                 ui.button(text='save as default', on_click=save_as_default).props('flat id=session-default-btn').classes('pd-button' 'session-default-btn')
