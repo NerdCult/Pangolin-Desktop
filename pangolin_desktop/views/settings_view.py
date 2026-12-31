@@ -84,8 +84,6 @@ class SettingsView():
         LOGGER.info('applying config')
         try:
             self._load_config(self._config)
-            self.save_config(self._config.name)
-            self.save_config('_last_used')
             self.first_run = False
             self.dialog.close()
         except Exception as e:
