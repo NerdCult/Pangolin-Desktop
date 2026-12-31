@@ -1,5 +1,6 @@
 
 # Pangolin Desktop
+This project is licensed under the MIT License - see the LICENSE file for details.
 
 A desktop chat interface for the [Pangolin AI Agentic library](https://github.com/your-org/pangolin-agent), built with [NiceGUI](https://nicegui.io/). Runs in your browser as a local web app, with support for multiple LLM providers, custom tools, skills, memory, guardrails, and text-to-speech.
 <img width="957" height="881" alt="pangolin_desktop" src="https://github.com/user-attachments/assets/2c89bc20-d56d-402b-b1cd-55e5a416d1b7" />
@@ -71,6 +72,7 @@ def run() -> None:
     # app_manager.toolbox_registry.register_manager('my-toolbox', MyToolbox)
     # app_manager.guardrail_registry.register_manager('my-guardrail', MyGuardrail)
 
+    # API Keys can be registered in the start up script or in the UI. The UI does not manage the keys loaded in the launch script unless you overwrite the name
     # Register API keys (string, env var, or file):
     # app_manager.key_registry.register_key('openai', 'string', 'sk-...')
     # app_manager.key_registry.register_key('anthropic', 'env_var', 'ANTHROPIC_API_KEY')
@@ -109,10 +111,17 @@ Pangolin-Desktop/
 │   └── 1_hello_pangolin_desktop.py   # Full example with custom AppManager
 ├── pangolin_desktop/
 │   ├── __init__.py                   # Exports run_pangolin_desktop
-│   ├── pd_view.py                    # Entry point; creates ChatView and runs NiceGUI
+│   ├── pd_view.py                    # Entry point; creates 
+Utilities and Helpers
+│   ├── utils/
+│   │   ├── config_helper.py          # manage configs
+│   │   ├── help_str.py               # text for help dialog
+│   │   ├── key_helper.py             # help manage keys in ui
+ChatView and runs NiceGUI
 │   └── views/
 │       ├── chat_view.py              # Main chat UI, message polling, guardrail dialogs
 │       ├── settings_view.py          # Settings dialog
+│       ├── add_key_dialog.py
 │       ├── api_settings_form.py
 │       ├── guardrail_settings_form.py
 │       ├── memory_settings_form.py
@@ -120,6 +129,7 @@ Pangolin-Desktop/
 │       ├── toolbox_settings_form.py
 │       ├── choices_dialog.py
 │       ├── confirm_dialog.py
+│       ├── inform_dialog.py
 │       ├── nicegui_view.py
 │       ├── pangolin_view.py
 │       ├── script.js                 # Client-side TTS/STT helpers
@@ -135,13 +145,8 @@ Pangolin-Desktop/
 - **Text-to-speech** and speech-to-text via browser APIs
 - **Settings UI** for API, memory, skills, toolbox, and guardrail configuration
 - **Custom component registration** through `PangolinManager`
-- **Local-first** — stores data in `./db`, `./tools`, `./skills` relative to your working directory
+- **Local-first** — stores data in `./db`, `./tools`, `./skills`, `./sessions` relative to your working directory
 
-## Developing
-
-This is a beta (`0.1.0b1`) and tracks the repo versions of `pangolin-app-core` and `pangolin-agent`. Expect breaking changes as the underlying libraries stabilize.
-
-To contribute, fork the repo, make your changes, and submit a PR. Please keep the snark to a minimum.
 
 ## License
 
