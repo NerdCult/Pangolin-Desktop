@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Gene B. Denney. All Rights Reserved.
+
 HELP_STR = """
 ### Pangolin Desktop Quick Guide
 More Complete documentation at [Pangolin Desktop Wiki](https://github.com/NerdCult/Pangolin-Desktop/wiki)
