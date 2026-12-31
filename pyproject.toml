@@ -4,7 +4,7 @@ build-backend = 'hatchling.build'
 
 ['project']
 name = 'pangolin-desktop'
-version = '0.2.105b1'
+version = '0.2.106b1'
 description = 'AI Agentic desktop app using the pangolin-agent library'
 readme = "README.md"
 requires-python = '>=3.14'
@@ -12,12 +12,12 @@ license = {text = "MIT License"}
 license-files = ["LICENSE*"]
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: Other/Proprietary License",
+    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
 ]
 
 dependencies = [
-    'pangolin-app-core >= 0.2.105b1',
+    'pangolin-app-core >= 0.2.106b1',
     "dataclasses-json>=0.6.0",
     'nicegui >= 1.4'
 ]
