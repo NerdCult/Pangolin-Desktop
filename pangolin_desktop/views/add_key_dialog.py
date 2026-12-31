@@ -14,7 +14,7 @@ LOGGER = logging.getLogger(__name__)
 class AddKeyDialog:
     def __init__(self, key_registry: KeyRegistry, on_close: callable | None = None):
         self._key_helper = KeyHelper(key_registry)
-        self._keys = []
+        self._keys = {}
         self._on_close = on_close
         self._key_types = list(get_args(key_types))
         self._dialog = ui.dialog().props('persistent id=add-key-dialog').classes('pd-dialog add-key-dialog')
@@ -64,14 +64,18 @@ class AddKeyDialog:
         self._keys = self._key_helper.get_key_names()
         if len(self._keys) > 0:
             self._key_select.set_options([name for name in self._keys])
-            self._key_select.set_value(self._keys[0])
+            if self._key_select.value not in self._keys:
+                self._key_select.set_value(self._keys[0])
 
-    def open(self):
+    def open(self, current_key: str | None):
         self._load_keys()
         self._dialog.open()
+        if current_key and current_key in self._keys:
+            self._key_select.set_value(current_key)
 
     def _close(self):
         self._dialog.close()
+        self._on_close()
 
     def _save(self):
         self._key_helper.save_key(self._key_select.value, self._type_spinner.value, self._value_input.value)

@@ -135,7 +135,7 @@ class ApiSettingsForm():
             self._key_select = ui.select(options=self._app_manager.available_keys(), label='key', value= self._config.key, clearable=False).classes('param-input key-select').on_value_change(key_changed).props('id=key-select')
 
             add_key_dialog = AddKeyDialog(self._app_manager.key_registry, rebuild)
-            ui.button(text=None, on_click=add_key_dialog.open).props('flat id=add-key-btn').classes('pd-button add-key-btn')
+            ui.button(text=None, on_click=lambda: add_key_dialog.open(self._key_select.value)).props('flat id=add-key-btn').classes('pd-button add-key-btn')
 
     #### models ####
             def model_changed(value):
