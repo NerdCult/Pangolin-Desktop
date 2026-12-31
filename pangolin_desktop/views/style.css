@@ -201,7 +201,6 @@ pre code {
 .pd-markdown {
     break-word: break-all;
     border-radius: 0.5rem;
-    max-width: 80%;
     padding: 0.5rem;
     word-wrap: break-word;
 }
@@ -217,11 +216,19 @@ pre code {
 
 }
 
+.add-key-column {
+    width: 100%;
+    flex-grow: 1;
+    overflow-y: auto;
+
+}
+
 .user-message {
     align-self: flex-end;
     background-color: #1f2124;
     color:white;
     user-select: text;
+    max-width: 80%;
 }
 
 .user-image-container {
@@ -247,12 +254,14 @@ pre code {
     background-color: #1f2124;
     color: white;
     user-select: text;
+    max-width: 80%;
 }
 
 .thinking-message {
     align-self: flex-start;
     background-color: #374151;
     color: white;
+    max-width: 80%;
 }
 
 .thinking-accordian::before {
@@ -264,6 +273,7 @@ pre code {
     background-color: #374151;
     border: 0.25rem solid #d7cd09;
     color: white;
+    max-width: 80%;
 }
 
 .tool-call-accordian::before {
@@ -294,6 +304,10 @@ pre code {
     content: '?';
 }
 
+.add-key-btn::after {
+    content: '+';
+}
+
 .memory-inform-btn::after {
     content: '?';
 }
@@ -314,7 +328,19 @@ pre code {
     content: 'close';
 }
 
-.inform-dialog-row {
+.add-key-save-btn::after {
+    content: 'save';
+}
+
+.add-key-close-btn::after {
+    content: 'close';
+}
+
+.inform-dialog-row { 
+    align-self: flex-end;
+}
+
+.add-key-dialog-row {
     width: 100%;
     flex-shrink: 0;
     align-items: center;

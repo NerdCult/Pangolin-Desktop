@@ -14,25 +14,30 @@ class ConfigHelper:
 
     def reload_configs(self):
         LOGGER.debug('reloading configs')
-        self._config_names = [f.stem for f in Path(self._configs_path).iterdir() if f.is_file() and f.stem != 'last_used']
+        self._config_names = [f.stem for f in Path(self._configs_path).iterdir() if f.is_file()]
 
     def get_config_names(self):
         LOGGER.debug('getting config names')
-        return self._config_names
+        return [name for name in self._config_names]
 
     def config_exists(self, name: str):
         LOGGER.debug(f'checking for config {name}')
         return self._configs_path.joinpath(name + '.json').exists()
 
-    def save_config(self, name: str = ''):
+    def save_config(self, config: Config, name: str = ''):
         '''
         save the currently viewed config
         name: used for the visible name of the config or if '' use the config name
         '''
         LOGGER.info(f'saving config {name}')
-        config_name = name if name != '' else self._config.name
+        config_name = name if name != '' else config.name
         with open(self._configs_path.joinpath(f'{config_name}.json'), mode='w') as config_file:
-            config_file.write(self._config.to_json())
+            config_file.write(config.to_json())
+        self.reload_configs()
+
+    def delete_config(self, name: str):        
+            Path(self._configs_path).joinpath(f'{name}.json').unlink(missing_ok=True)
+            self.reload_configs()
 
     def read_config(self, name):
         '''
@@ -40,28 +45,30 @@ class ConfigHelper:
         '''
         LOGGER.info(f'read config {name}')
         path = self._configs_path.joinpath(name + '.json')
-        if not path:
-            path = Path(self._save_path).joinpath('last_used.json')
+        LOGGER.debug(f'using path {path}')
         if path.exists():
             with open(path, mode='r') as config_file:
-                return Config.from_json(config_file.read())
-        else:
-            return Config(
-                name='default',
-                api='',
-                url='',
-                key='',
-                model='',
-                system_prompt='',
-                api_kwargs='{}',
-                max_tokens=8000,
-                max_rounds=10,
-                memory_manager_name='',
-                memory_manager_args={},
-                skill_manager_name='',
-                skill_manager_args={},
-                toolbox_name='',
-                toolbox_args={},
-                guardrail_name='',
-                guardrail_args={}
-            )
+                try:
+                    return Config.from_json(config_file.read())
+                except:
+                    LOGGER.error(f'could not read file {path}')
+                    pass
+        return Config(
+            name='name',
+            api='',
+            url='',
+            key='',
+            model='',
+            system_prompt='',
+            api_kwargs='{}',
+            max_tokens=8000,
+            max_rounds=10,
+            memory_manager_name='',
+            memory_manager_args={},
+            skill_manager_name='',
+            skill_manager_args={},
+            toolbox_name='',
+            toolbox_args={},
+            guardrail_name='',
+            guardrail_args={}
+        )

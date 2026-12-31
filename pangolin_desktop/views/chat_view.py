@@ -59,7 +59,7 @@ class ChatView:
             </script>
             '''))
 
-        self._config_helper = ConfigHelper(Path('./sessions'))
+        self._config_helper = ConfigHelper(Path.cwd().joinpath('sessions'))
         self._config: Config | None = None
         self._speech_to_speech = False
         self._msg_to_speak = ''
@@ -213,8 +213,12 @@ class ChatView:
         '''
         Check for an load the 'default' session. return True if found and loaded, False if not found
         '''
-        if self._config_helper.config_exists('default'):
-            config = self._config_helper.read_config('default')
+        if self._config_helper.config_exists('_default'):
+            config = self._config_helper.read_config('_default')
+            self.load_config(config)
+            return True
+        if self._config_helper.config_exists('_last_used'):
+            config = self._config_helper.read_config('_last_used')
             self.load_config(config)
             return True
         return False
@@ -418,7 +422,8 @@ class ChatView:
                     LOGGER.info('previous voice selection found')
                     self._voice_select.set_value(app.storage.user['selected_voice'])
                 self._show_spinner(False)
-        
+                self.settings_dialog.load_config(config)
+
         self._main_loop.create_task(update())
 
     def speak(self, text: str):

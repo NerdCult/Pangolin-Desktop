@@ -1,36 +1,93 @@
 # Copyright (c) 2026 Gene B. Denney. All Rights Reserved.
 
-import re
+import re, logging
 from nicegui import ui
+from nicegui.events import ValueChangeEventArguments
 from pangolin_app_core.app_managers.pangolin_manager import PangolinManager
 from pangolin_app_core.core.types.config import Config
+
+from pangolin_desktop.utils.config_helper import ConfigHelper
+from pangolin_desktop.views.confirm_dialog import ConfirmDialog
 from .inform_dialog import InformDialog
 from .add_key_dialog import AddKeyDialog
-from .help_str import HELP_STR
+from ..utils.help_str import HELP_STR
+
+LOGGER = logging.getLogger(__name__)
 
 class ApiSettingsForm():
-    def __init__(self, app_manager: PangolinManager, config: Config, rebuild: callable):
+    def __init__(self, app_manager: PangolinManager, config_helper : ConfigHelper, config: Config, load_config: callable, rebuild: callable):
         self._app_manager = app_manager
+        self._config_helper = config_helper
+        self._load_config = load_config
         self._config = config
+        self._available_configs = self._config_helper.get_config_names()
     
         with ui.column().classes('settings-column api-settings-column').props('id=settings-column'):   
             self._spinner = ui.spinner(type='hourglass', color='blue', size='10em').classes('busy-spinner').props('id=model-fetching-spinner')
             self._spinner.set_visibility(False)         
     #### session name ####
-            def name_changed(value):
-                val = value.sender.value
+            def name_changed(value: ValueChangeEventArguments):
+                val = value.value
                 cleaned = re.sub(r'[^a-zA-Z0-9 _-]', '', val)
+                LOGGER.debug(f'new session name {val} (cleaned: {cleaned})')
                 if cleaned != val:
-                    val = cleaned
                     ui.notification('Invalid characters removed', close_button=True)
-                    self._name_input.value = val
+                    val = cleaned
+                if val in self._config_helper.get_config_names():
+                    LOGGER.debug(f'loading config {val}')
+                    self._load_config(self._config_helper.read_config(val))
+                else:
+                    LOGGER.debug(f'config {val} does not exist yet just setting current name')
+                    self._available_configs.append(val)
+                    self._config.name = val
 
-                self._config.name = val
+            self._session_select = ui.select(label='session name', options=self._available_configs, value=self._config.name, with_input=True, new_value_mode='add-unique').classes('param-input').on_value_change(name_changed)
+            #.on('keydown.enter', lambda e: name_changed(e)).on('blur',  lambda e: name_changed(e))
 
-            self._name_input = ui.input(label='session name', value=self._config.name).classes('param-input session-name-input').on('keydown.enter', lambda e: name_changed(e)).on('blur',  lambda e: name_changed(e)).props('id=name-input')
+            #self._name_input = ui.input(label='session name', value=self._config.name).classes('param-input session-name-input').on('keydown.enter', lambda e: name_changed(e)).on('blur',  lambda e: name_changed(e)).props('id=name-input')
 
-            inform_dialog = InformDialog(HELP_STR)
-            ui.button(text=None, on_click=inform_dialog.open).props('flat id=session-inform-btn').classes('pd-button session-inform-btn')
+            with ui.row():
+                inform_dialog = InformDialog(HELP_STR)
+                ui.button(text=None, on_click=inform_dialog.open).props('flat id=session-inform-btn').classes('pd-button session-inform-btn')
+
+                def save():
+                    def on_yes():
+                        self._config_helper.save_config(self._config, self._config.name)
+                        ui.notification(f'{self._config.name} saved successfully', close_button=True)
+                    def on_no():
+                        pass
+                    if self._config.name in self._config_helper.get_config_names():
+                        confirm_dialog = ConfirmDialog(f'{self._config.name} already exists. Overwrite?', on_yes, on_no)
+                        confirm_dialog.open()
+                    else:
+                        on_yes()
+
+                ui.button(text='save', on_click=save).props('flat id=session-save-btn').classes('pd-button  session-save-btn')
+
+                def confirm_delete():
+                    def on_yes():
+                        if self._config.name in self._config_helper.get_config_names():
+                            self._config_helper.delete_config(self._config.name)
+                        if self._config.name in self._available_configs:
+                            self._available_configs.remove(self._config.name)
+                        self._session_select.set_options(self._available_configs)
+                        ui.notification(f'{self._config.name} deleted')
+                        if len(self._available_configs) > 0:
+                            load_config(self._config_helper.read_config(self._available_configs[0]))
+                        else:
+                            load_config(self._config_helper.read_config(''))
+                    def on_no(): 
+                        pass
+                    confirm_dialog = ConfirmDialog(f'confirm delete {self._config.name}', on_yes=on_yes, on_no=on_no)
+                    confirm_dialog.open()
+
+                ui.button(text='delete', on_click=confirm_delete).props('flat id=session-delete-btn').classes('pd-button session-delete-btn')
+
+                def save_as_default():
+                    self._config_helper.save_config(self._config, '_default')
+                    ui.notification(f'{self._config.name} saved as _default', close_button=True)
+
+                ui.button(text='save as default', on_click=save_as_default).props('flat id=session-default-btn').classes('pd-button' 'session-default-btn')
 
     #### api ####
             def api_changed(value):
