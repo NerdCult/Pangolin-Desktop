@@ -47,7 +47,8 @@ class ApiSettingsForm():
                         self._available_configs.append(val)
                         self._session_select.set_options(self._available_configs)
                     self._config.name = val
-                    self._session_select.set_value(val)
+                    if self._session_select.value != val:
+                        self._session_select.set_value(val)
 
             def value_changed(e):
                 temp_change(e.sender.value)
