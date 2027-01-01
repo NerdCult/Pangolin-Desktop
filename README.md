@@ -2,17 +2,17 @@
 # Pangolin Desktop
 This project is licensed under the MIT License - see the LICENSE file for details.
 
+Get a self contained release from the [`releases`](https://github.com/NerdCult/Pangolin-Desktop/releases)
+
 A desktop chat interface for the [Pangolin AI Agentic library](https://github.com/your-org/pangolin-agent), built with [NiceGUI](https://nicegui.io/). Runs in your browser as a local web app, with support for multiple LLM providers, custom tools, skills, memory, guardrails, and text-to-speech.
 <img width="957" height="881" alt="pangolin_desktop" src="https://github.com/user-attachments/assets/2c89bc20-d56d-402b-b1cd-55e5a416d1b7" />
 ## Requirements
 
-- Python >= 3.14
+- Python >= 3.12
 - [`pangolin-app-core`](https://github.com/your-org/pangolin-app-core) 
 - [`nicegui`](https://pypi.org/project/nicegui/) >= 1.4
 
 ## Installation
-
-Get a self contained release from the [`releases`](https://github.com/NerdCult/Pangolin-Desktop/releases)
 
 ```bash
 pip install pangolin-desktop

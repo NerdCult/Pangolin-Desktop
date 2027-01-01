@@ -12,7 +12,7 @@ LOGGER = logging.getLogger(__name__)
 
 
 class AddKeyDialog:
-    def __init__(self, key_registry: KeyRegistry, on_close: callable | None = None):
+    def __init__(self, key_registry: KeyRegistry, on_close: callable = None):
         self._key_helper = KeyHelper(key_registry)
         self._keys = {}
         self._on_close = on_close

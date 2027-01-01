@@ -3,7 +3,7 @@
 from typing import Any
 from nicegui import ui, app
 from PIL import Image
-import io, base64, asyncio, logging, json
+import io, base64, asyncio, logging, json, shutil
 from threading import Event
 from pathlib import Path
 from datetime import datetime
@@ -29,13 +29,13 @@ class ChatView:
         '''
             
         if not Path('./style.css').exists():
-            Path(__file__).parent.joinpath('style.css').copy(Path('./style.css'))
+            shutil.copy(Path(__file__).parent.joinpath('style.css'), Path('./style.css'))
         if not Path('./script.js').exists():
-            Path(__file__).parent.joinpath('script.js').copy(Path('./script.js'))
+            shutil.copy(Path(__file__).parent.joinpath('script.js'), Path('./script.js'))
         if not Path('./background.jpg').exists():
-            Path(__file__).parent.joinpath('background.jpg').copy(Path('./background.jpg'))
+            shutil.copy(Path(__file__).parent.joinpath('background.jpg'), Path('./background.jpg'))
         if not Path('./icon.ico').exists():
-            Path(__file__).parent.joinpath('icon.ico').copy(Path('./icon.ico'))
+            shutil.copy(Path(__file__).parent.joinpath('icon.ico'), Path('./icon.ico'))
 
         self._upload_dir = Path('./uploads')
         Path.mkdir(self._upload_dir, exist_ok=True)
