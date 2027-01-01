@@ -12,6 +12,8 @@ A desktop chat interface for the [Pangolin AI Agentic library](https://github.co
 
 ## Installation
 
+Get a self contained release from the [`releases`](https://github.com/NerdCult/Pangolin-Desktop/releases)
+
 ```bash
 pip install pangolin-desktop
 ```
