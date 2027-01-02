@@ -421,11 +421,13 @@ class ChatView:
                 voices = await ui.run_javascript('window.getVoices()')
                 if not voices or len(voices) == 0:
                     voices = await ui.run_javascript('window.getVoices()')
-                LOGGER.debug(f'{len(voices)} voices found')
-                self._voice_select.set_options(voices)
-                if 'selected_voice' in app.storage.user:
-                    LOGGER.info('previous voice selection found')
-                    self._voice_select.set_value(app.storage.user['selected_voice'])
+                
+                if voices and len(voices) > 0:
+                    LOGGER.debug(f'{len(voices)} voices found')
+                    self._voice_select.set_options(voices)
+                    if 'selected_voice' in app.storage.user:
+                        LOGGER.info('previous voice selection found')
+                        self._voice_select.set_value(app.storage.user['selected_voice'])
                 self._show_spinner(False)
                 self.settings_dialog.load_config(config)
 
