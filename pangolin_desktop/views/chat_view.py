@@ -27,15 +27,8 @@ class ChatView:
         '''
         Attaches a NiceGUI front end to a Pangolin App Core PangolinManager instance
         '''
-            
-        if not Path('./style.css').exists():
-            shutil.copy(Path(__file__).parent.joinpath('style.css'), Path('./style.css'))
-        if not Path('./script.js').exists():
-            shutil.copy(Path(__file__).parent.joinpath('script.js'), Path('./script.js'))
-        if not Path('./background.jpg').exists():
-            shutil.copy(Path(__file__).parent.joinpath('background.jpg'), Path('./background.jpg'))
-        if not Path('./icon.ico').exists():
-            shutil.copy(Path(__file__).parent.joinpath('icon.ico'), Path('./icon.ico'))
+        # use library background if local background.jpg doesn't exist
+        background_path = Path.cwd().joinpath('background.jpg') if Path.cwd().joinpath('background.jpg').exists() else Path(__file__).parent.joinpath('background.jpg')
 
         self._upload_dir = Path('./uploads')
         Path.mkdir(self._upload_dir, exist_ok=True)
@@ -43,15 +36,25 @@ class ChatView:
         
         ui.query('.nicegui-content').classes('nicegui-reset')
         ui.dark_mode(dark_mode)
-        css = ''
-        with open(Path('./style.css'), encoding='utf-8') as f:
-            css = f.read()
 
-        LOGGER.debug(f'css: \n {css}')
-        ui.add_css(Path('./style.css'))
+        # load the default style
+        ui.add_css(Path(__file__).parent.joinpath('style.css'))
+
+        # check for and load local custom styling
+        if Path.cwd().joinpath('style.css').exists():
+            LOGGER.info(f'loading custom css')
+            ui.add_css(Path.cwd().joinpath('style.css'))
+
         script = ''
-        with open(Path('./script.js'), encoding='utf-8') as f:
+        # load default script
+        with open(Path(__file__).parent.joinpath('script.js'), encoding='utf-8') as f:
             script = f.read()
+
+        # check for and load local custom script
+        if Path.cwd().joinpath('script.js').exists():
+            LOGGER.info('loading custom script')
+            with open(Path.cwd().joinpath('script.js')) as f:
+                script += f.read()
 
         LOGGER.debug(f'script: \n {script}')
         ui.add_body_html(('''
@@ -64,7 +67,7 @@ class ChatView:
         self._speech_to_speech = False
         self._msg_to_speak = ''
 
-        with ui.image(Path('./background.jpg')).classes('background-image').props('fit=contain id=background-image'):
+        with ui.image(background_path).classes('background-image').props('fit=contain id=background-image'):
             LOGGER.debug('creating background and spinner')
             self._main_column = ui.column().classes('main-column').props('id=main-column')
             self._spinner = ui.spinner(type='hourglass', color='blue', size='10em').classes('busy-spinner').props('id=spinner')
