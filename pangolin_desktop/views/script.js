@@ -1,6 +1,6 @@
 
 document.addEventListener('keydown', (e) => {
-    if (e.ctrlKey && e.key === 'Enter') {
+    if ((e.ctrlKey || e.metaKey)  && e.key === 'Enter') {
         const btn = document.getElementById("send-btn");
         if (btn) btn.click();
     }
