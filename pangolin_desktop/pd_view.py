@@ -29,7 +29,7 @@ def run_pangolin_desktop(
     _ = ChatView(app_manager if app_manager else PangolinManager())
 
     # use library icon if local icon.ico doesn't exist
-    icon = Path.cwd().joinpath('icon.ico') if Path.cwd().joinpath('icon.ico').exists() else Path(__file__).parent.joinpath('views\\icon.ico')
+    icon = Path.cwd().joinpath('icon.ico') if Path.cwd().joinpath('icon.ico').exists() else Path(__file__).parent.joinpath('views').joinpath('icon.ico')
         
     ui.run(
         title=title,

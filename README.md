@@ -41,7 +41,7 @@ python run.py
 
 The app opens at `http://127.0.0.1:8080` by default. Recommend using Chrome. 
 
-## Custom App Manager (Recommended for Real Use)
+## Custom App Manager (Recommended if you want to use custom components for API, Memory, Skills, Tools, or Guardrail)
 
 If you want to register your own providers, memory managers, skills, toolboxes, or guardrails, use `PangolinManager`:
 
@@ -93,15 +93,16 @@ See `examples/1_hello_pangolin_desktop.py` for a fully commented example.
 
 ```python
 run_pangolin_desktop(
-    app_manager=None,      # PangolinManager instance, or a default is created
-    local_only=True,       # True -> 127.0.0.1, False -> 0.0.0.0
-    reconnect_timeout=30,  # NiceGUI reconnect timeout in seconds
-    port=8080,             # Port to bind
-    **kwargs,              # Passed through to nicegui.ui.run()
+    app_manager=None,           # PangolinManager instance, or a default is created
+    title='Pangolin Desktop',   # The tab Title in the browser
+    storage_secret='any',       # Should be a strong password like value, this allows the app to store user/host specific settings like the TTS voice which is browser based not this app
+    local_only=True,            # True -> 127.0.0.1, False -> 0.0.0.0
+    reconnect_timeout=30,       # NiceGUI reconnect timeout in seconds
+    port=8080,                  # Port to bind
+    reload=False,               # False blocks ui.run from reloading on events like file writes and tool creations, True helps if you are actively working on the apps code
+    **kwargs,                   # Passed through to nicegui.ui.run()
 )
 ```
-
-Useful `kwargs` pass-throughs include `native` (desktop mode), `auto_open_browser`, `host`, etc. See the NiceGUI docs for the full list.
 
 ## Project Structure
 
@@ -144,7 +145,7 @@ ChatView and runs NiceGUI
 
 - **Chat interface** with streaming assistant replies, thinking blocks, and tool-call expansions
 - **File uploads** (images) with thumbnail previews
-- **Text-to-speech** and speech-to-text via browser APIs
+- **Text-to-speech** and speech-to-text and text-to-speech via browser APIs
 - **Settings UI** for API, memory, skills, toolbox, and guardrail configuration
 - **Custom component registration** through `PangolinManager`
 - **Local-first** — stores data in `./db`, `./tools`, `./skills`, `./sessions` relative to your working directory
