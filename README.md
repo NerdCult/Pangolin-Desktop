@@ -155,6 +155,15 @@ The Pangolin Agent library has some basic tools built in and skills for how to d
 
 [Copy Pangolin Agent built in skills and tools](https://github.com/NerdCult/Pangolin-Agent#:~:text=single%20user%20input.-,Built%2Din%20resources,-The%20built%2Din).
 
+## Customization
+### Add capabilities
+As covered above one of the first ways you can customize Pangolin Desktop is by building and registering your own components (API, Memory, Skill manager, etc). You can also create your own tools and skills.
+
+### Customize the UI/UX (post 0.2.200b1)
+While you can completely rewrite this app as much as you like. To make simpler styling or behavior changes you can add a script.js and/or a style.css to the working directory and they will be appended to the app's built in style and script. Check the wiki for documentation on view element classes and ids. (This is still very much being updated. The target though is for every common component type to have a shared class and a unique class even if the built in style doens't use it, and each component should have a unique id)
+
+You can put an icon.ico and a background.jpg in the working directory to change those elements and you can set the tab title with the title param in run_pangolin_desktop.
+
 ## License
 
 See [LICENSE](LICENSE).
