@@ -275,7 +275,7 @@ class ChatView:
                             img = ui.image(Path(self._upload_dir).joinpath(part.extra['file_name'])).classes('user-image-thumbnail')
                             img.on('click', lambda s=img.source: open_big(s))
                         if part.type == 'text':
-                           ui.markdown(part.data['text']).classes('pd-markdown user-message')
+                           ui.label(part.data['text']).classes('pd-markdown user-message')
             ui.timer(1, self._scroll_to_bottom, once=True)
 
     def _reset_current(self):
@@ -367,7 +367,7 @@ class ChatView:
 
                         img = ui.image(Path(self._upload_dir).joinpath(part.extra['file_name'])).classes('user-image-thumbnail')
                         img.on('click', lambda s=img.source: open_big(s))
-                ui.markdown(user_input).classes('pd-markdown user-message')
+                ui.label(user_input).classes('pd-markdown user-message')
                 self._scroll_to_bottom()
 
             chat_record = user_record(user_input)

@@ -10,6 +10,7 @@ def run_pangolin_desktop(
         local_only: bool = True, 
         reconnect_timeout: int = 30,
         port: int = 8080,
+        reload: bool = False,
         **kwargs):
     '''
     Assigns app_manager to the Pangolin Desktop ChatView or a default PangolinManager instantiation.
@@ -27,5 +28,6 @@ def run_pangolin_desktop(
         reconnect_timeout=reconnect_timeout,
         host='127.0.0.1' if local_only else '0.0.0.0',
         port=port,
+        reload=reload,
         storage_secret='my-strong-storage-secret', #required for storing the TTS voice selection on the client browser side.
         **kwargs)
